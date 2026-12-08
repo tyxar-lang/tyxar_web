@@ -266,6 +266,90 @@
             transform: translateY(-2px);
         }
 
+        .updates-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 72px;
+            margin: 24px 0 48px;
+            background: transparent;
+        }
+
+        .updates-pagination[hidden] {
+            display: none;
+        }
+
+        .pagination-control,
+        .pagination-page {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--accent-blue-dark);
+            cursor: pointer;
+            font: inherit;
+            font-size: 1.35rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .pagination-control {
+            border: 2px solid var(--accent-blue);
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        .pagination-page:hover:not(.active),
+        .pagination-control:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--accent-blue) 18%, transparent);
+        }
+
+        .pagination-page.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .pagination-page:focus-visible,
+        .pagination-control:focus-visible {
+            outline: 3px solid var(--metal-dark);
+            outline-offset: 3px;
+        }
+
+        .pagination-control:disabled {
+            cursor: default;
+            opacity: 0.5;
+        }
+
+        .pagination-ellipsis {
+            color: var(--accent-blue-dark);
+            font-weight: 700;
+        }
+
+        @media (max-width: 520px) {
+            .updates-pagination {
+                gap: 4px;
+                min-height: 64px;
+            }
+
+            .pagination-control,
+            .pagination-page {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+
+            .pagination-control {
+                font-size: 1.5rem;
+            }
+        }
+
         .update-header {
             display: flex;
             justify-content: space-between;
@@ -634,6 +718,7 @@
                     </div>
                 </div>
             </div>
+            <nav class="updates-pagination" id="updates-pagination" aria-label="Updates pages" hidden></nav>
         </section>
     </main>
 
@@ -644,9 +729,12 @@
         // Global state for current filters
         let currentConcern = 'all';
         let currentCategory = 'all';
+        let currentPage = 1;
+        const updatesPerPage = 5;
 
         function filterByConcern(concern, button) {
             currentConcern = concern;
+            currentPage = 1;
             updateFilters();
 
             const buttons = document.querySelectorAll('.concern-btn');
@@ -667,6 +755,7 @@
 
         function filterByCategory(category, button) {
             currentCategory = category;
+            currentPage = 1;
             updateFilters();
 
             const buttons = document.querySelectorAll('.updates-filter .filter-btn');
@@ -692,29 +781,31 @@
 
         function updateFilters() {
             const cards = document.querySelectorAll('.update-card');
-            let visibleCount = 0;
+            const matchingCards = [];
 
             cards.forEach(card => {
                 const cardConcern = card.dataset.concern;
                 const cardCategory = card.dataset.category;
-
-                // Check if card matches both filters
                 const concernMatch = (currentConcern === 'all') || (cardConcern === currentConcern);
                 const categoryMatch = (currentCategory === 'all') || (cardCategory === currentCategory);
 
                 if (concernMatch && categoryMatch) {
-                    card.style.display = 'block';
-                    setTimeout(() => card.style.opacity = '1', 0);
-                    visibleCount++;
-                } else {
-                    card.style.display = 'none';
+                    matchingCards.push(card);
                 }
             });
 
-            // Show no updates message if needed
+            const totalPages = Math.ceil(matchingCards.length / updatesPerPage);
+            currentPage = Math.min(currentPage, Math.max(totalPages, 1));
+            const firstVisibleIndex = (currentPage - 1) * updatesPerPage;
+            const visibleCards = new Set(matchingCards.slice(firstVisibleIndex, firstVisibleIndex + updatesPerPage));
+
+            cards.forEach(card => {
+                card.hidden = !visibleCards.has(card);
+            });
+
             const feed = document.getElementById('updates-feed');
             let noUpdatesDiv = feed.querySelector('.no-updates');
-            if (visibleCount === 0) {
+            if (matchingCards.length === 0) {
                 if (!noUpdatesDiv) {
                     noUpdatesDiv = document.createElement('div');
                     noUpdatesDiv.className = 'no-updates';
@@ -726,7 +817,68 @@
                     noUpdatesDiv.remove();
                 }
             }
+
+            renderPagination(totalPages);
         }
+
+        function renderPagination(totalPages) {
+            const pagination = document.getElementById('updates-pagination');
+            pagination.replaceChildren();
+            pagination.hidden = totalPages <= 1;
+            if (pagination.hidden) return;
+
+            const addButton = (label, page, className, ariaLabel) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = className;
+                button.textContent = label;
+                button.setAttribute('aria-label', ariaLabel);
+                button.disabled = page < 1 || page > totalPages;
+                button.addEventListener('click', () => {
+                    currentPage = page;
+                    updateFilters();
+                    document.getElementById('updates-pagination').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+                pagination.appendChild(button);
+            };
+
+            addButton('\u2039', currentPage - 1, 'pagination-control', 'Previous page');
+
+            let pageNumbers;
+            if (totalPages <= 7) {
+                pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
+            } else {
+                pageNumbers = [...new Set([1, currentPage - 1, currentPage, currentPage + 1, totalPages])]
+                    .filter(page => page >= 1 && page <= totalPages)
+                    .sort((first, second) => first - second);
+            }
+
+            pageNumbers.forEach((page, index) => {
+                if (index > 0 && page - pageNumbers[index - 1] > 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'pagination-ellipsis';
+                    ellipsis.textContent = '\u2026';
+                    pagination.appendChild(ellipsis);
+                }
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = `pagination-page${page === currentPage ? ' active' : ''}`;
+                button.textContent = page;
+                button.setAttribute('aria-label', `Page ${page}`);
+                if (page === currentPage) button.setAttribute('aria-current', 'page');
+                button.addEventListener('click', () => {
+                    currentPage = page;
+                    updateFilters();
+                    document.getElementById('updates-pagination').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+                pagination.appendChild(button);
+            });
+
+            addButton('\u203a', currentPage + 1, 'pagination-control', 'Next page');
+        }
+
+        updateFilters();
     </script>
     <script>
         // Function to load external HTML content
