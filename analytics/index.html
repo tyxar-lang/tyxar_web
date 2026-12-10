@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="description" content="Tyxar website traffic analytics dashboard.">
+    <title>Tyxar Traffic Analytics</title>
+    <link rel="shortcut icon" href="/tyxar_web/images/tyxar.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/tyxar_web/styles.css">
+    <script src="/tyxar_web/analyse.js"></script>
+    <style>
+        .analytics-wrap {
+            max-width: 1180px;
+            margin: 48px auto;
+            padding: 0 22px 60px;
+        }
+
+        .analytics-heading {
+            margin-bottom: 28px;
+        }
+
+        .analytics-heading h1 {
+            margin-bottom: 8px;
+        }
+
+        .analytics-muted {
+            color: #687386;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .analytics-card {
+            background: #fff;
+            border: 1px solid #dce3ec;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(25, 40, 60, .06);
+            min-width: 0;
+        }
+
+        .analytics-card h2 {
+            font-size: 1.12rem;
+            margin: 0 0 18px;
+            color: #263445;
+        }
+
+        .analytics-stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .analytics-stat {
+            background: #f3f6fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .analytics-stat span {
+            display: block;
+            color: #64748b;
+            font-size: .9rem;
+            margin-bottom: 8px;
+        }
+
+        .analytics-stat strong {
+            display: block;
+            color: #1d2939;
+            font-size: clamp(1.7rem, 4vw, 2.3rem);
+            line-height: 1.1;
+        }
+
+        .analytics-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .analytics-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 5px 14px;
+            align-items: center;
+        }
+
+        .analytics-row-label {
+            overflow-wrap: anywhere;
+            color: #344054;
+            font-size: .93rem;
+        }
+
+        .analytics-row-value {
+            font-variant-numeric: tabular-nums;
+            color: #1d2939;
+            font-weight: 700;
+        }
+
+        .analytics-bar {
+            grid-column: 1 / -1;
+            height: 8px;
+            background: #edf1f6;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .analytics-bar>span {
+            display: block;
+            height: 100%;
+            background: #5578df;
+            border-radius: inherit;
+        }
+
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .analytics-table th,
+        .analytics-table td {
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1px solid #e7ebf0;
+            font-size: .92rem;
+        }
+
+        .analytics-table th:last-child,
+        .analytics-table td:last-child {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .analytics-table th {
+            color: #667085;
+            font-weight: 600;
+        }
+
+        .analytics-table td:first-child {
+            overflow-wrap: anywhere;
+        }
+
+        .analytics-status {
+            margin: 16px 0 0;
+            font-size: .9rem;
+            color: #667085;
+        }
+
+        .analytics-error {
+            color: #b42318;
+        }
+
+        .analytics-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 16px 0 22px;
+        }
+
+        .analytics-refresh {
+            border: 0;
+            border-radius: 8px;
+            background: #315bd6;
+            color: #fff;
+            padding: 10px 16px;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .analytics-refresh:hover {
+            background: #2449b4;
+        }
+
+        .analytics-note {
+            margin-top: 24px;
+            font-size: .88rem;
+            color: #667085;
+            line-height: 1.55;
+        }
+
+        @media (max-width: 760px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-wrap {
+                margin-top: 30px;
+                padding-inline: 14px;
+            }
+
+            .analytics-card {
+                padding: 17px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .analytics-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="header"></header>
+
+    <main class="analytics-wrap">
+        <div class="analytics-heading">
+            <h1>Website Analytics</h1>
+            <p class="analytics-muted">Tyxar website traffic overview · Last 30 days</p>
+        </div>
+
+        <div class="analytics-toolbar">
+            <span id="analytics-updated" class="analytics-muted">Loading analytics…</span>
+            <button id="analytics-refresh" class="analytics-refresh" type="button">Refresh</button>
+        </div>
+
+        <section class="analytics-stats" aria-label="Traffic totals">
+            <div class="analytics-stat">
+                <span>Page views · 30 days</span>
+                <strong id="total-page-views">—</strong>
+            </div>
+            <div class="analytics-stat">
+                <span>Sessions · 30 days</span>
+                <strong id="total-sessions">—</strong>
+            </div>
+        </section>
+
+        <div class="analytics-grid">
+            <section class="analytics-card">
+                <h2>Daily page views</h2>
+                <div id="daily-chart" class="analytics-list">
+                    <p class="analytics-muted">Loading…</p>
+                </div>
+            </section>
+            <section class="analytics-card">
+                <h2>Most visited pages</h2>
+                <div id="top-pages" class="analytics-list">
+                    <p class="analytics-muted">Loading…</p>
+                </div>
+            </section>
+            <section class="analytics-card">
+                <h2>External referrers</h2>
+                <div id="top-referrers" class="analytics-list">
+                    <p class="analytics-muted">Loading…</p>
+                </div>
+            </section>
+            <section class="analytics-card">
+                <h2>Devices</h2>
+                <div id="device-breakdown" class="analytics-list">
+                    <p class="analytics-muted">Loading…</p>
+                </div>
+            </section>
+        </div>
+
+        <p class="analytics-note">
+            This dashboard displays aggregated traffic totals only. It does not display visitor identities,
+            IP addresses, or individual browsing histories. Counts may include repeat page loads.
+        </p>
+        <p id="analytics-status" class="analytics-status" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer id="footer"></footer>
+
+    <script src="/tyxar_web/script.js"></script>
+    <script src="/tyxar_web/analytics/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/tyxar_web/header.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('header').innerHTML = html;
+                    if (window.initializeHeaderSearch) window.initializeHeaderSearch();
+                })
+                .catch(() => { });
+            fetch('/tyxar_web/footer.html')
+                .then(response => response.text())
+                .then(html => document.getElementById('footer').innerHTML = html)
+                .catch(() => { });
+        });
+    </script>
+</body>
+
+</html>
