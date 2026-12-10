@@ -545,7 +545,7 @@
             const SUPABASE_KEY =
                 "sb_publishable_ggrinviPAGeKXcVrXlB6Bg_uaRZKAnB";
 
-            const REFRESH_INTERVAL = 500;
+            const REFRESH_INTERVAL = 3000;
 
             let refreshing = false;
             let hasLoaded = false;
@@ -857,7 +857,7 @@
             }
 
             async function refresh() {
-                // Prevent overlapping requests if one takes longer than 500ms.
+                // Prevent overlapping requests if one takes longer than 3000ms.
                 if (refreshing) return;
 
                 refreshing = true;
