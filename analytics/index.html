@@ -5,26 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <meta name="theme-color" content="#090d18">
+    <meta name="theme-color" content="#2a3439">
 
     <title>Tyxar Analytics</title>
 
+    <link rel="stylesheet" href="/tyxar_web/styles.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 
     <style>
         :root {
             color-scheme: dark;
-            --bg: #090d18;
-            --panel: #111827;
-            --panel-light: #172235;
-            --border: rgba(148, 163, 184, 0.13);
+            --bg: #2a3439;
+            --panel: #172235;
+            --panel-light: #1e2a3a;
+            --border: rgba(99, 179, 237, 0.16);
             --text: #edf2ff;
-            --muted: #8492aa;
-            --accent: #8b7cff;
-            --cyan: #42d9ed;
+            --muted: #a0aec0;
+            --accent: #63b3ed;
+            --accent-dark: #4299e1;
+            --cyan: #63b3ed;
             --green: #40d9a0;
-            --pink: #f47dbb;
-            --orange: #ffb86b;
+            --pink: #63b3ed;
+            --orange: #718096;
         }
 
         * {
@@ -35,14 +37,14 @@
             margin: 0;
             min-height: 100vh;
             background:
-                radial-gradient(ellipse at 15% 0%, rgba(110, 91, 255, .15), transparent 38%),
-                radial-gradient(ellipse at 90% 15%, rgba(42, 194, 225, .09), transparent 32%),
+                radial-gradient(ellipse at 15% 0%, rgba(99, 179, 237, .12), transparent 38%),
+                radial-gradient(ellipse at 90% 15%, rgba(113, 128, 150, .10), transparent 32%),
                 var(--bg);
             color: var(--text);
             font-family: Inter, "Segoe UI", Arial, sans-serif;
         }
 
-        .container {
+        .analytics-container {
             width: min(1450px, 94%);
             margin: auto;
             padding: 48px 0 70px;
@@ -69,8 +71,8 @@
             display: grid;
             place-items: center;
             border-radius: 15px;
-            background: linear-gradient(135deg, #7866ff, #36cbe8);
-            box-shadow: 0 8px 30px rgba(111, 102, 255, .3);
+            background: linear-gradient(135deg, #4299e1, #63b3ed);
+            box-shadow: 0 8px 30px rgba(66, 153, 225, .25);
             font-size: 23px;
             font-weight: 900;
             color: white;
@@ -154,7 +156,7 @@
 
         .card:hover {
             transform: translateY(-4px);
-            border-color: rgba(139, 124, 255, .4);
+            border-color: rgba(99, 179, 237, .35);
             box-shadow: 0 16px 38px rgba(0, 0, 0, .23);
         }
 
@@ -190,7 +192,7 @@
             display: grid;
             place-items: center;
             border-radius: 11px;
-            background: rgba(139, 124, 255, .13);
+            background: rgba(99, 179, 237, .13);
             color: var(--accent);
             font-size: 17px;
         }
@@ -275,7 +277,7 @@
         }
 
         .data-row:hover {
-            background: rgba(139, 124, 255, .08);
+            background: rgba(99, 179, 237, .08);
         }
 
         .data-name {
@@ -366,7 +368,7 @@
         }
 
         @media (max-width: 520px) {
-            .container {
+            .analytics-container {
                 width: 92%;
                 padding-top: 28px;
             }
@@ -414,7 +416,9 @@
 </head>
 
 <body>
-    <div class="container">
+    <header id="header"></header>
+
+    <main class="analytics-container">
 
         <header>
             <div class="brand">
@@ -525,9 +529,30 @@
             <span>Last successful update: <span id="lastUpdated">Waiting...</span></span>
         </footer>
 
-    </div>
+    </main>
 
+    <footer id="footer"></footer>
+
+    <script src="/tyxar_web/script.js"></script>
     <script>
+        function loadSharedHeaderAndFooter() {
+            fetch('/tyxar_web/header.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('header').innerHTML = html;
+                    if (window.initializeHeaderSearch) {
+                        window.initializeHeaderSearch();
+                    }
+                });
+
+            fetch('/tyxar_web/footer.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('footer').innerHTML = html;
+                });
+        }
+
+        loadSharedHeaderAndFooter();
         (() => {
             const API_URL =
                 "https://wkqwgpautvtavwkbpcpa.supabase.co/functions/v1/traffic-stats";
@@ -543,17 +568,17 @@
             const numberFormat = new Intl.NumberFormat();
 
             const palette = [
-                "#8b7cff",
-                "#42d9ed",
+                "#63b3ed",
+                "#4299e1",
+                "#718096",
+                "#4a5568",
                 "#40d9a0",
-                "#f47dbb",
-                "#ffb86b",
-                "#6e9cff",
-                "#c48cff",
-                "#f16f79"
+                "#a0aec0",
+                "#2a3439",
+                "#e2e8f0"
             ];
 
-            Chart.defaults.color = "#8492aa";
+            Chart.defaults.color = "#a0aec0";
             Chart.defaults.font.family = 'Inter, "Segoe UI", Arial, sans-serif';
             Chart.defaults.font.size = 11;
 
@@ -572,7 +597,7 @@
                 },
                 plugins: {
                     tooltip: {
-                        backgroundColor: "#111827",
+                        backgroundColor: "#172235",
                         borderColor: "rgba(148,163,184,.2)",
                         borderWidth: 1,
                         padding: 12,
@@ -594,8 +619,8 @@
                             {
                                 label: "Page views",
                                 data: [],
-                                borderColor: "#8b7cff",
-                                backgroundColor: "rgba(139,124,255,.12)",
+                                borderColor: "#63b3ed",
+                                backgroundColor: "rgba(99,179,237,.12)",
                                 fill: true,
                                 tension: .38,
                                 borderWidth: 2.5,
@@ -605,7 +630,7 @@
                             {
                                 label: "Sessions",
                                 data: [],
-                                borderColor: "#42d9ed",
+                                borderColor: "#4299e1",
                                 backgroundColor: "transparent",
                                 tension: .38,
                                 borderWidth: 2,
@@ -644,7 +669,7 @@
                         datasets: [{
                             data: [],
                             backgroundColor: palette,
-                            borderColor: "#111827",
+                            borderColor: "#172235",
                             borderWidth: 4,
                             hoverOffset: 9
                         }]
@@ -707,7 +732,7 @@
                         datasets: [{
                             data: [],
                             backgroundColor: palette,
-                            borderColor: "#111827",
+                            borderColor: "#172235",
                             borderWidth: 4,
                             hoverOffset: 9
                         }]
