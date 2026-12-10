@@ -273,7 +273,7 @@ body {
     padding: 10px 0;
 }
 
-.version-info-row + .version-info-row {
+.version-info-row+.version-info-row {
     border-top: 1px solid color-mix(in srgb, var(--text-light) 14%, transparent);
 }
 
