@@ -307,6 +307,48 @@
             color: var(--cyan);
         }
 
+
+        .blade-section {
+            margin-top: 38px;
+        }
+
+        .blade-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 18px 0;
+        }
+
+        .blade-stat {
+            padding: 20px 22px;
+            min-height: 112px;
+        }
+
+        .blade-stat .stat-value {
+            font-size: 29px;
+        }
+
+        .blade-platform {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .blade-list {
+            margin-top: 18px;
+        }
+
+        @media (max-width: 900px) {
+            .blade-stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .blade-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @keyframes rise {
             from {
                 opacity: 0;
@@ -508,6 +550,71 @@
             <div class="data-list" id="pageList">
                 <div class="empty">Waiting for analytics data...</div>
             </div>
+        </section>
+
+        <section class="blade-section">
+            <div class="section-heading">
+                <h2>BLADE downloads</h2>
+                <span>Download activity · Last 30 days</span>
+            </div>
+            <div class="blade-stats">
+                <div class="card stat-card blade-stat">
+                    <div class="stat-top"><span class="blade-platform">Linux downloads</span><span
+                            class="stat-icon">⌘</span></div>
+                    <div class="stat-value" id="bladeLinux">—</div>
+                    <div class="stat-description">Recorded Linux downloads</div>
+                </div>
+                <div class="card stat-card blade-stat">
+                    <div class="stat-top"><span class="blade-platform">macOS downloads</span><span
+                            class="stat-icon">⌘</span></div>
+                    <div class="stat-value" id="bladeMac">—</div>
+                    <div class="stat-description">Recorded macOS downloads</div>
+                </div>
+                <div class="card stat-card blade-stat">
+                    <div class="stat-top"><span class="blade-platform">Windows downloads</span><span
+                            class="stat-icon">▦</span></div>
+                    <div class="stat-value" id="bladeWindows">—</div>
+                    <div class="stat-description">Recorded Windows downloads</div>
+                </div>
+            </div>
+            <div class="section-heading">
+                <h2>Download insights</h2>
+                <span id="bladeTotal">Total downloads: —</span>
+            </div>
+            <div class="charts-grid">
+                <section class="card chart-card">
+                    <div class="chart-title">Downloads over time</div>
+                    <div class="chart-description">Daily BLADE downloads across all platforms</div>
+                    <div class="chart-wrap large"><canvas id="bladeDailyChart"></canvas></div>
+                </section>
+                <section class="card chart-card">
+                    <div class="chart-title">Platform share</div>
+                    <div class="chart-description">Downloads by operating system</div>
+                    <div class="chart-wrap"><canvas id="bladePlatformChart"></canvas></div>
+                </section>
+            </div>
+            <div class="charts-grid equal">
+                <section class="card chart-card">
+                    <div class="chart-title">Download referrers</div>
+                    <div class="chart-description">Where download visits originated</div>
+                    <div class="data-list blade-list" id="bladeReferrers">
+                        <div class="empty">Waiting for download data...</div>
+                    </div>
+                </section>
+                <section class="card chart-card">
+                    <div class="chart-title">Download devices</div>
+                    <div class="chart-description">Device categories used to download BLADE</div>
+                    <div class="chart-wrap"><canvas id="bladeDeviceChart"></canvas></div>
+                </section>
+            </div>
+            <section class="card list-card">
+                <div class="section-heading">
+                    <h2>Download pages</h2><span>Top pages by downloads</span>
+                </div>
+                <div class="data-list" id="bladePages">
+                    <div class="empty">Waiting for download data...</div>
+                </div>
+            </section>
         </section>
 
         <footer>
@@ -736,6 +843,24 @@
                 }
             );
 
+            const bladeDailyChart = new Chart(document.getElementById("bladeDailyChart"), {
+                type: "line",
+                data: { labels: [], datasets: [{ label: "Downloads", data: [], borderColor: "#40d9a0", backgroundColor: "rgba(64,217,160,.12)", fill: true, tension: .38, borderWidth: 2.5, pointRadius: 2, pointHoverRadius: 6 }] },
+                options: { ...commonOptions, interaction: { intersect: false, mode: "index" }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0 } } }, plugins: { ...commonOptions.plugins, legend: { display: false } } }
+            });
+
+            const bladePlatformChart = new Chart(document.getElementById("bladePlatformChart"), {
+                type: "doughnut",
+                data: { labels: [], datasets: [{ data: [], backgroundColor: ["#40d9a0", "#63b3ed", "#718096"], borderColor: "#172235", borderWidth: 4, hoverOffset: 9 }] },
+                options: { ...commonOptions, cutout: "68%", plugins: { ...commonOptions.plugins, legend: { position: "bottom" } } }
+            });
+
+            const bladeDeviceChart = new Chart(document.getElementById("bladeDeviceChart"), {
+                type: "doughnut",
+                data: { labels: [], datasets: [{ data: [], backgroundColor: palette, borderColor: "#172235", borderWidth: 4, hoverOffset: 9 }] },
+                options: { ...commonOptions, cutout: "68%", plugins: { ...commonOptions.plugins, legend: { position: "bottom" } } }
+            });
+
             function setText(id, value) {
                 document.getElementById(id).textContent = value;
             }
@@ -796,12 +921,63 @@
                 chart.update("none");
             }
 
+            function updateBladeDownloads(downloads) {
+                const byPlatform = downloads.by_platform || [];
+                const daily = downloads.daily || [];
+                const referrers = downloads.referrers || [];
+                const devices = downloads.devices || [];
+                const pages = downloads.pages || [];
+                const platformValue = name => {
+                    const item = byPlatform.find(entry => String(entry.name).toLowerCase() === name);
+                    return item ? Number(item.downloads) || 0 : 0;
+                };
+
+                setText("bladeLinux", formatNumber(platformValue("linux")));
+                setText("bladeMac", formatNumber(platformValue("mac")));
+                setText("bladeWindows", formatNumber(platformValue("windows")));
+                setText("bladeTotal", "Total downloads: " + formatNumber(downloads.total));
+
+                const dailyLabels = daily.map(item => {
+                    const date = new Date(item.name + "T00:00:00");
+                    return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+                });
+                updateChart(bladeDailyChart, dailyLabels, [daily.map(item => Number(item.downloads) || 0)]);
+
+                bladePlatformChart.data.labels = byPlatform.map(item => item.name);
+                bladePlatformChart.data.datasets[0].data = byPlatform.map(item => Number(item.downloads) || 0);
+                bladePlatformChart.update("none");
+
+                bladeDeviceChart.data.labels = devices.map(item => item.name);
+                bladeDeviceChart.data.datasets[0].data = devices.map(item => Number(item.downloads) || 0);
+                bladeDeviceChart.update("none");
+
+                const renderList = (id, items, valueLabel) => {
+                    const container = document.getElementById(id);
+                    if (!items.length) {
+                        container.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "No download data recorded yet." }));
+                        return;
+                    }
+                    const fragment = document.createDocumentFragment();
+                    items.forEach(item => {
+                        const row = document.createElement("div"); row.className = "data-row";
+                        const name = document.createElement("span"); name.className = "data-name"; name.textContent = item.name;
+                        const value = document.createElement("span"); value.className = "data-value"; value.textContent = formatNumber(item.downloads) + " " + valueLabel;
+                        row.append(name, value); fragment.appendChild(row);
+                    });
+                    container.replaceChildren(fragment);
+                };
+                renderList("bladeReferrers", referrers, "downloads");
+                renderList("bladePages", pages, "downloads");
+            }
+
             function updateDashboard(data) {
                 const totals = data.totals || {};
                 const pages = data.pages || [];
                 const devices = data.devices || [];
                 const referrers = data.referrers || [];
                 const daily = data.daily || [];
+
+                updateBladeDownloads(data.blade_downloads || {});
 
                 setText("pageViews", formatNumber(totals.page_views));
                 setText("sessions", formatNumber(totals.sessions));
