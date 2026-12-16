@@ -24,7 +24,8 @@
                 <div class="hero-content">
                     <h1>Download Tyxar & BLADE</h1>
                     <p style="font-size: 22px; max-width: 700px;">
-                        Tyxar's official <a  style="color: rgb(80, 187, 240); text-decoration:none" href="/tyxar_web/blade">ADE</a>.<br>
+                        Tyxar's official <a style="color: rgb(80, 187, 240); text-decoration:none"
+                            href="/tyxar_web/blade">ADE</a>.<br>
                         Write, run, and manage Tyxar projects with a modern, powerful editor built from the ground up.
                     </p>
 
@@ -55,33 +56,31 @@
                     </div>
 
                     <div class="hero-buttons" style="margin-top: 40px; justify-content: center;">
-                        <a href="/tyxar_web/install/blade_windows.exe" class="btn btn-primary"
-                            download="windows_blade.exe"
+                        <a href="/tyxar_web/install/blade_windows.exe" data-blade-download="windows"
+                            class="btn btn-primary" download="windows_blade.exe"
                             style="font-size: 18px; padding: 16px 36px;">
                             <img style="height: 30px;" src="/tyxar_web/images/win.png" alt="Windows Logo"> <br>
                             Download for Windows
                         </a>
-                        <a href="/tyxar_web/install/blade_macos" class="btn btn-primary"
-                            download="macos_blade"
-                            style="font-size: 18px; padding: 16px 36px;">
+                        <a href="/tyxar_web/install/blade_macos" data-blade-download="mac" class="btn btn-primary"
+                            download="macos_blade" style="font-size: 18px; padding: 16px 36px;">
                             <img style="height: 30px;" src="/tyxar_web/images/mac.png" alt="macOS Logo"> <br>
                             Download for macOS
                         </a>
-                        <a href="/tyxar_web/install/blade_linux" class="btn btn-primary"
-                            download="linux_blade"
-                            style="font-size: 18px; padding: 16px 36px;">
+                        <a href="/tyxar_web/install/blade_linux" data-blade-download="linux" class="btn btn-primary"
+                            download="linux_blade" style="font-size: 18px; padding: 16px 36px;">
                             <img style="height: 30px;" src="/tyxar_web/images/lin.png" alt="Linux Logo"> <br>
                             Download for Linux
                         </a>
                     </div>
 
-                   
+
                 </div>
             </div>
         </section>
 
 
-       
+
 
 
 
@@ -91,7 +90,7 @@
                 <h2>Start Coding in English Today</h2>
                 <p>Join the next generation of developers who write code the way they think.</p>
                 <div class="cta-buttons">
-                    
+
                     <a href="/tyxar_web/docs/get-started" class="btn btn-secondary">Read the Guide →</a>
                 </div>
             </div>
@@ -101,6 +100,57 @@
 
     <!-- Footer -->
     <footer id="footer"></footer>
+
+
+    <script>
+        // BLADE download analytics: one distinct platform event per download button.
+        // Tracking runs in the background and never blocks the download navigation.
+        (() => {
+            const endpoint = 'https://wkqwgpautvtavwkbpcpa.supabase.co/functions/v1/traffic';
+            const publishableKey = 'sb_publishable_ggrinviPAGeKXcVrXlB6Bg_uaRZKAnB';
+
+            function getDeviceType() {
+                const ua = navigator.userAgent;
+                if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
+                if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'mobile';
+                return 'desktop';
+            }
+
+            document.addEventListener('click', (event) => {
+                const link = event.target.closest('a[data-blade-download]');
+                if (!link) return;
+
+                const platform = link.dataset.bladeDownload;
+                if (!['linux', 'mac', 'windows'].includes(platform)) return;
+
+                let referrerHost = '';
+                try {
+                    if (document.referrer) {
+                        referrerHost = new URL(document.referrer).hostname;
+                    }
+                } catch (_) { }
+
+                fetch(endpoint, {
+                    method: 'POST',
+                    mode: 'cors',
+                    keepalive: true,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': publishableKey
+                    },
+                    body: JSON.stringify({
+                        event_type: 'blade_download',
+                        platform,
+                        path: window.location.pathname,
+                        referrer_host: referrerHost,
+                        device_type: getDeviceType()
+                    })
+                }).catch(() => {
+                    // Analytics must not interfere with the user's download.
+                });
+            });
+        })();
+    </script>
 
     <!-- Scripts -->
     <script src="/tyxar_web/script.js"></script>
