@@ -1,799 +1,1338 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow, noarchive">
-    <link rel="shortcut icon" href="/tyxar_web/images/tyxar.ico" type="image/x-icon">
-    <meta name="theme-color" content="#2a3439">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <link
+      rel="shortcut icon"
+      href="/tyxar_web/images/tyxar.ico"
+      type="image/x-icon"
+    />
+    <meta name="theme-color" content="#2a3439" />
     <title>Tyxar Analytics</title>
-    <link rel="stylesheet" href="/tyxar_web/styles.css">
+    <link rel="stylesheet" href="/tyxar_web/styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
     <style>
-        :root {
-            color-scheme: dark;
-            --bg: #2a3439;
-            --panel: #172235;
-            --text: #edf2ff;
-            --muted: #a0aec0;
-            --accent: #63b3ed;
-            --green: #40d9a0;
-            --purple: #a78bfa
+      :root {
+        color-scheme: dark;
+        --bg: #2a3439;
+        --panel: #172235;
+        --text: #edf2ff;
+        --muted: #a0aec0;
+        --accent: #63b3ed;
+        --green: #40d9a0;
+        --purple: #a78bfa;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 24px;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        background:
+          radial-gradient(
+            ellipse at 15% 0%,
+            rgba(99, 179, 237, 0.12),
+            transparent 38%
+          ),
+          radial-gradient(
+            ellipse at 90% 15%,
+            rgba(113, 128, 150, 0.1),
+            transparent 32%
+          ),
+          var(--bg);
+      }
+
+      .analytics-container {
+        width: min(1450px, 94%);
+        margin: auto;
+        padding: 42px 0 70px;
+      }
+
+      .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease both;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(25px, 4vw, 35px);
+        letter-spacing: -1.2px;
+      }
+
+      .subtitle {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .live-status {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 14px;
+        border: 1px solid rgba(99, 179, 237, 0.12);
+        border-radius: 30px;
+        background: rgba(99, 179, 237, 0.055);
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 12px var(--green);
+        animation: pulse 1.5s infinite;
+      }
+
+      .live-status.error .live-dot {
+        background: #ff647c;
+        box-shadow: 0 0 12px #ff647c;
+      }
+
+      .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 14px;
+        margin: 0 0 15px;
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 680;
+      }
+
+      .section-heading span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 13px;
+        margin-bottom: 36px;
+      }
+
+      .card {
+        min-width: 0;
+        background: rgba(113, 128, 150, 0.1);
+        border: 1px solid rgba(99, 179, 237, 0.11);
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+        transition:
+          transform 0.22s ease,
+          border-color 0.22s ease,
+          box-shadow 0.22s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(99, 179, 237, 0.28);
+        box-shadow: 0 11px 28px rgba(0, 0, 0, 0.12);
+      }
+
+      .stat-card {
+        padding: 18px;
+        min-height: 139px;
+        animation: rise 0.65s ease both;
+      }
+
+      .stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .stat-icon-link {
+        display: grid;
+        place-items: center;
+        flex: 0 0 35px;
+        width: 35px;
+        height: 35px;
+        border-radius: 11px;
+        background: rgba(99, 179, 237, 0.13);
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 17px;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .stat-icon-link:hover,
+      .stat-icon-link:focus-visible {
+        background: rgba(99, 179, 237, 0.25);
+        transform: scale(1.08);
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .stat-value {
+        margin-top: 12px;
+        font-size: clamp(24px, 2.2vw, 32px);
+        font-weight: 760;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-description {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .download-overview {
+        grid-column: span 1;
+      }
+
+      .download-mini {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .download-mini a {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .download-mini a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      .download-mini strong {
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .section-block {
+        margin-top: 38px;
+        scroll-margin-top: 20px;
+      }
+
+      .section-intro {
+        color: var(--muted);
+        font-size: 12px;
+        margin: -7px 0 17px;
+      }
+
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .charts-grid.equal {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .chart-card,
+      .list-card {
+        padding: 21px;
+      }
+
+      .chart-title {
+        margin-bottom: 5px;
+        font-size: 15px;
+        font-weight: 680;
+      }
+
+      .chart-description {
+        margin-bottom: 16px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .chart-wrap {
+        position: relative;
+        height: 265px;
+        min-width: 0;
+      }
+
+      .chart-wrap.tall {
+        height: 315px;
+      }
+
+      .chart-wrap canvas {
+        max-width: 100%;
+      }
+
+      .list-card {
+        margin-top: 16px;
+      }
+
+      .data-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .data-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+      }
+
+      .data-row:hover {
+        background: rgba(99, 179, 237, 0.07);
+      }
+
+      .data-name {
+        overflow: hidden;
+        color: #dce5f7;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .data-value {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .empty {
+        padding: 18px 12px;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .download-group {
+        margin-top: 25px;
+        scroll-margin-top: 20px;
+      }
+
+      .download-group-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 14px;
+      }
+
+      .download-group-heading h3 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .download-group-heading .group-total {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .platform-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .platform-card {
+        padding: 16px 18px;
+      }
+
+      .platform-label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .platform-value {
+        margin-top: 7px;
+        font-size: 25px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .platform-icon {
+        display: inline-block;
+        margin-right: 6px;
+        color: var(--accent);
+      }
+
+      footer {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 34px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      #lastUpdated {
+        font-variant-numeric: tabular-nums;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(17px);
         }
 
-        * {
-            box-sizing: border-box
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-13px);
         }
 
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 24px
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
         }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            color: var(--text);
-            background: radial-gradient(ellipse at 15% 0%, rgba(99, 179, 237, .12), transparent 38%), radial-gradient(ellipse at 90% 15%, rgba(113, 128, 150, .10), transparent 32%), var(--bg);
+        50% {
+          opacity: 0.35;
         }
+      }
 
+      @media (max-width: 1150px) {
+        .overview-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
         .analytics-container {
-            width: min(1450px, 94%);
-            margin: auto;
-            padding: 42px 0 70px
-        }
-
-        .page-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 18px;
-            margin-bottom: 30px;
-            animation: slideDown .6s ease both
-        }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(25px, 4vw, 35px);
-            letter-spacing: -1.2px
-        }
-
-        .subtitle {
-            margin-top: 6px;
-            color: var(--muted);
-            font-size: 13px
-        }
-
-        .live-status {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 10px 14px;
-            border: 1px solid rgba(99, 179, 237, .12);
-            border-radius: 30px;
-            background: rgba(99, 179, 237, .055);
-            color: var(--muted);
-            font-size: 12px;
-            white-space: nowrap
-        }
-
-        .live-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--green);
-            box-shadow: 0 0 12px var(--green);
-            animation: pulse 1.5s infinite
-        }
-
-        .live-status.error .live-dot {
-            background: #ff647c;
-            box-shadow: 0 0 12px #ff647c
-        }
-
-        .section-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: end;
-            gap: 14px;
-            margin: 0 0 15px
-        }
-
-        .section-heading h2 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 680
-        }
-
-        .section-heading span {
-            color: var(--muted);
-            font-size: 12px
+          width: 92%;
+          padding-top: 28px;
         }
 
         .overview-grid {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 13px;
-            margin-bottom: 36px
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
         }
 
-        .card {
-            min-width: 0;
-            background: rgba(113, 128, 150, .10);
-            border: 1px solid rgba(99, 179, 237, .11);
-            border-radius: 18px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, .07);
-            transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(99, 179, 237, .28);
-            box-shadow: 0 11px 28px rgba(0, 0, 0, .12)
+        .charts-grid,
+        .charts-grid.equal {
+          grid-template-columns: 1fr;
         }
 
         .stat-card {
-            padding: 18px;
-            min-height: 139px;
-            animation: rise .65s ease both
-        }
-
-        .stat-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            color: var(--muted);
-            font-size: 12px
-        }
-
-        .stat-icon-link {
-            display: grid;
-            place-items: center;
-            flex: 0 0 35px;
-            width: 35px;
-            height: 35px;
-            border-radius: 11px;
-            background: rgba(99, 179, 237, .13);
-            color: var(--accent);
-            text-decoration: none;
-            font-size: 17px;
-            transition: background .2s ease, transform .2s ease
-        }
-
-        .stat-icon-link:hover,
-        .stat-icon-link:focus-visible {
-            background: rgba(99, 179, 237, .25);
-            transform: scale(1.08);
-            outline: 2px solid var(--accent);
-            outline-offset: 2px
-        }
-
-        .stat-value {
-            margin-top: 12px;
-            font-size: clamp(24px, 2.2vw, 32px);
-            font-weight: 760;
-            letter-spacing: -1px;
-            font-variant-numeric: tabular-nums
-        }
-
-        .stat-description {
-            margin-top: 4px;
-            color: var(--muted);
-            font-size: 11px
-        }
-
-        .download-overview {
-            grid-column: span 1
-        }
-
-        .download-mini {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-top: 9px;
-            color: var(--muted);
-            font-size: 11px
-        }
-
-        .download-mini a {
-            color: var(--text);
-            text-decoration: none
-        }
-
-        .download-mini a:hover {
-            color: var(--accent);
-            text-decoration: underline
-        }
-
-        .download-mini strong {
-            color: var(--text);
-            font-variant-numeric: tabular-nums
-        }
-
-        .section-block {
-            margin-top: 38px;
-            scroll-margin-top: 20px
-        }
-
-        .section-intro {
-            color: var(--muted);
-            font-size: 12px;
-            margin: -7px 0 17px
-        }
-
-        .charts-grid {
-            display: grid;
-            grid-template-columns: 1.45fr 1fr;
-            gap: 16px;
-            margin-bottom: 16px
-        }
-
-        .charts-grid.equal {
-            grid-template-columns: 1fr 1fr
+          padding: 16px;
+          min-height: 130px;
         }
 
         .chart-card,
         .list-card {
-            padding: 21px
+          padding: 17px;
         }
 
-        .chart-title {
-            margin-bottom: 5px;
-            font-size: 15px;
-            font-weight: 680
-        }
-
-        .chart-description {
-            margin-bottom: 16px;
-            color: var(--muted);
-            font-size: 12px
-        }
-
-        .chart-wrap {
-            position: relative;
-            height: 265px;
-            min-width: 0
-        }
-
+        .chart-wrap,
         .chart-wrap.tall {
-            height: 315px
-        }
-
-        .chart-wrap canvas {
-            max-width: 100%
-        }
-
-        .list-card {
-            margin-top: 16px
-        }
-
-        .data-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-top: 14px
-        }
-
-        .data-row {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
-            gap: 14px;
-            padding: 10px 12px;
-            border-radius: 10px
-        }
-
-        .data-row:hover {
-            background: rgba(99, 179, 237, .07)
-        }
-
-        .data-name {
-            overflow: hidden;
-            color: #dce5f7;
-            font-size: 13px;
-            text-overflow: ellipsis;
-            white-space: nowrap
-        }
-
-        .data-value {
-            color: var(--accent);
-            font-size: 13px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap
-        }
-
-        .empty {
-            padding: 18px 12px;
-            color: var(--muted);
-            font-size: 13px;
-            text-align: center
-        }
-
-        .download-group {
-            margin-top: 25px;
-            scroll-margin-top: 20px
-        }
-
-        .download-group-heading {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            margin-bottom: 14px
-        }
-
-        .download-group-heading h3 {
-            margin: 0;
-            font-size: 17px
-        }
-
-        .download-group-heading .group-total {
-            margin-left: auto;
-            color: var(--muted);
-            font-size: 12px
+          height: 245px;
         }
 
         .platform-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            margin-bottom: 16px
+          gap: 9px;
         }
 
         .platform-card {
-            padding: 16px 18px
+          padding: 14px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .page-heading {
+          align-items: flex-start;
+          flex-direction: column;
         }
 
-        .platform-label {
-            color: var(--muted);
-            font-size: 12px
+        .stat-value {
+          font-size: 25px;
+        }
+
+        .stat-description {
+          line-height: 1.4;
+        }
+
+        .download-overview {
+          grid-column: span 2;
+        }
+
+        .platform-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .platform-card {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
         }
 
         .platform-value {
-            margin-top: 7px;
-            font-size: 25px;
-            font-weight: 750;
-            font-variant-numeric: tabular-nums
+          margin: 0;
         }
 
-        .platform-icon {
-            display: inline-block;
-            margin-right: 6px;
-            color: var(--accent)
+        .section-heading {
+          align-items: flex-start;
+          flex-direction: column;
         }
 
-        footer {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 34px;
-            color: var(--muted);
-            font-size: 11px
+        .download-group-heading {
+          flex-wrap: wrap;
         }
 
-        #lastUpdated {
-            font-variant-numeric: tabular-nums
+        .download-group-heading .group-total {
+          margin-left: 0;
+          width: 100%;
         }
+      }
 
-        @keyframes rise {
-            from {
-                opacity: 0;
-                transform: translateY(17px)
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0)
-            }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
         }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-13px)
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0)
-            }
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1
-            }
-
-            50% {
-                opacity: .35
-            }
-        }
-
-        @media(max-width:1150px) {
-            .overview-grid {
-                grid-template-columns: repeat(3, minmax(0, 1fr))
-            }
-        }
-
-        @media(max-width:760px) {
-            .analytics-container {
-                width: 92%;
-                padding-top: 28px
-            }
-
-            .overview-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 10px
-            }
-
-            .charts-grid,
-            .charts-grid.equal {
-                grid-template-columns: 1fr
-            }
-
-            .stat-card {
-                padding: 16px;
-                min-height: 130px
-            }
-
-            .chart-card,
-            .list-card {
-                padding: 17px
-            }
-
-            .chart-wrap,
-            .chart-wrap.tall {
-                height: 245px
-            }
-
-            .platform-grid {
-                gap: 9px
-            }
-
-            .platform-card {
-                padding: 14px
-            }
-        }
-
-        @media(max-width:480px) {
-            .page-heading {
-                align-items: flex-start;
-                flex-direction: column
-            }
-
-            .stat-value {
-                font-size: 25px
-            }
-
-            .stat-description {
-                line-height: 1.4
-            }
-
-            .download-overview {
-                grid-column: span 2
-            }
-
-            .platform-grid {
-                grid-template-columns: 1fr
-            }
-
-            .platform-card {
-                display: flex;
-                justify-content: space-between;
-                align-items: center
-            }
-
-            .platform-value {
-                margin: 0
-            }
-
-            .section-heading {
-                align-items: flex-start;
-                flex-direction: column
-            }
-
-            .download-group-heading {
-                flex-wrap: wrap
-            }
-
-            .download-group-heading .group-total {
-                margin-left: 0;
-                width: 100%
-            }
-        }
-
-        @media(prefers-reduced-motion:reduce) {
-
-            *,
-            *::before,
-            *::after {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
-                scroll-behavior: auto !important
-            }
-        }
+      }
     </style>
-</head>
+  </head>
 
-<body>
+  <body>
     <header id="header"></header>
     <main class="analytics-container">
-        <header class="page-heading">
-            <div>
-                <h1>Tyxar Analytics</h1>
-                <div class="subtitle">Website traffic and downloads · Last 30 days</div>
-            </div>
-            <div class="live-status" id="liveStatus"><span class="live-dot"></span><span
-                    id="statusText">Connecting...</span></div>
-        </header>
-        <div class="section-heading">
-            <h2>Highlights</h2><span>Tap an icon to jump to its detailed section</span>
+      <header class="page-heading">
+        <div>
+          <h1>Tyxar Analytics</h1>
+          <div class="subtitle">
+            Website traffic and downloads · Last 30 days
+          </div>
         </div>
-        <section class="overview-grid" aria-label="Analytics highlights">
-            <article class="card stat-card">
-                <div class="stat-top">Sessions <a class="stat-icon-link" href="#sessions-details"
-                        aria-label="Go to session details" title="Session details">⌁</a></div>
-                <div class="stat-value" id="sessions">—</div>
-                <div class="stat-description">Recorded session starts</div>
-            </article>
-            <article class="card stat-card">
-                <div class="stat-top">Pages tracked <a class="stat-icon-link" href="#pages-details"
-                        aria-label="Go to tracked pages" title="Tracked pages">▤</a></div>
-                <div class="stat-value" id="pagesTracked">—</div>
-                <div class="stat-description">Distinct pages receiving traffic</div>
-            </article>
-            <article class="card stat-card">
-                <div class="stat-top">Page views <a class="stat-icon-link" href="#pageviews-details"
-                        aria-label="Go to page view details" title="Page view details">◉</a></div>
-                <div class="stat-value" id="pageViews">—</div>
-                <div class="stat-description">Total page loads</div>
-            </article>
-            <article class="card stat-card">
-                <div class="stat-top">Referring domains <a class="stat-icon-link" href="#referrers-details"
-                        aria-label="Go to referring domain details" title="Referrer details">↗</a></div>
-                <div class="stat-value" id="referrerCount">—</div>
-                <div class="stat-description">External sources recorded</div>
-            </article>
-            <article class="card stat-card download-overview">
-                <div class="stat-top">Downloads <a class="stat-icon-link" href="#downloads-details"
-                        aria-label="Go to download details" title="Download details">↓</a></div>
-                <div class="stat-value" id="downloadTotal">—</div>
-                <div class="download-mini"><a href="#blade-downloads">BLADE</a><strong id="bladeTotalTop">—</strong>
-                </div>
-                <div class="download-mini"><a href="#tyxar-downloads">Tyxar</a><strong id="tyxarTotalTop">—</strong>
-                </div>
-            </article>
-        </section>
+        <div class="live-status" id="liveStatus">
+          <span class="live-dot"></span
+          ><span id="statusText">Connecting...</span>
+        </div>
+      </header>
+      <div class="section-heading">
+        <h2>Highlights</h2>
+        <span>Tap an icon to jump to its detailed section</span>
+      </div>
+      <section class="overview-grid" aria-label="Analytics highlights">
+        <article class="card stat-card">
+          <div class="stat-top">
+            Sessions
+            <a
+              class="stat-icon-link"
+              href="#sessions-details"
+              aria-label="Go to session details"
+              title="Session details"
+              >⌁</a
+            >
+          </div>
+          <div class="stat-value" id="sessions">—</div>
+          <div class="stat-description">Recorded session starts</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-top">
+            Pages tracked
+            <a
+              class="stat-icon-link"
+              href="#pages-details"
+              aria-label="Go to tracked pages"
+              title="Tracked pages"
+              >▤</a
+            >
+          </div>
+          <div class="stat-value" id="pagesTracked">—</div>
+          <div class="stat-description">Distinct pages receiving traffic</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-top">
+            Page views
+            <a
+              class="stat-icon-link"
+              href="#pageviews-details"
+              aria-label="Go to page view details"
+              title="Page view details"
+              >◉</a
+            >
+          </div>
+          <div class="stat-value" id="pageViews">—</div>
+          <div class="stat-description">Total page loads</div>
+        </article>
+        <article class="card stat-card">
+          <div class="stat-top">
+            Referring domains
+            <a
+              class="stat-icon-link"
+              href="#referrers-details"
+              aria-label="Go to referring domain details"
+              title="Referrer details"
+              >↗</a
+            >
+          </div>
+          <div class="stat-value" id="referrerCount">—</div>
+          <div class="stat-description">External sources recorded</div>
+        </article>
+        <article class="card stat-card download-overview">
+          <div class="stat-top">
+            Downloads
+            <a
+              class="stat-icon-link"
+              href="#downloads-details"
+              aria-label="Go to download details"
+              title="Download details"
+              >↓</a
+            >
+          </div>
+          <div class="stat-value" id="downloadTotal">—</div>
+          <div class="download-mini">
+            <a href="#blade-downloads">BLADE</a
+            ><strong id="bladeTotalTop">—</strong>
+          </div>
+          <div class="download-mini">
+            <a href="#tyxar-downloads">Tyxar</a
+            ><strong id="tyxarTotalTop">—</strong>
+          </div>
+        </article>
+      </section>
 
-        <section class="section-block" id="sessions-details">
-            <div class="section-heading">
-                <h2>Sessions</h2><span>Daily session starts</span>
+      <section class="section-block" id="sessions-details">
+        <div class="section-heading">
+          <h2>Sessions</h2>
+          <span>Daily session starts</span>
+        </div>
+        <div class="charts-grid">
+          <article class="card chart-card">
+            <div class="chart-title">Sessions over time</div>
+            <div class="chart-description">
+              How many sessions began each day
             </div>
-            <div class="charts-grid">
-                <article class="card chart-card">
-                    <div class="chart-title">Sessions over time</div>
-                    <div class="chart-description">How many sessions began each day</div>
-                    <div class="chart-wrap tall"><canvas id="sessionsChart"></canvas></div>
-                </article>
-                <article class="card chart-card">
-                    <div class="chart-title">Visitor devices</div>
-                    <div class="chart-description">Device categories used to browse Tyxar</div>
-                    <div class="chart-wrap"><canvas id="deviceChart"></canvas></div>
-                </article>
+            <div class="chart-wrap tall">
+              <canvas id="sessionsChart"></canvas>
             </div>
-        </section>
+          </article>
+          <article class="card chart-card">
+            <div class="chart-title">Visitor devices</div>
+            <div class="chart-description">
+              Device categories used to browse Tyxar
+            </div>
+            <div class="chart-wrap"><canvas id="deviceChart"></canvas></div>
+          </article>
+        </div>
+      </section>
 
-        <section class="section-block" id="pages-details">
-            <div class="section-heading">
-                <h2>Pages tracked</h2><span>Where visitors are browsing</span>
+      <section class="section-block" id="pages-details">
+        <div class="section-heading">
+          <h2>Pages tracked</h2>
+          <span>Where visitors are browsing</span>
+        </div>
+        <article class="card chart-card">
+          <div class="chart-title">Most popular pages</div>
+          <div class="chart-description">Top pages ranked by page views</div>
+          <div class="chart-wrap tall"><canvas id="pagesChart"></canvas></div>
+        </article>
+        <article class="card list-card">
+          <div class="section-heading">
+            <h2>Page breakdown</h2>
+            <span>Top 15 pages</span>
+          </div>
+          <div class="data-list" id="pageList">
+            <div class="empty">Waiting for analytics data...</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section-block" id="pageviews-details">
+        <div class="section-heading">
+          <h2>Page views</h2>
+          <span>Total page loads · Last 30 days</span>
+        </div>
+        <article class="card chart-card">
+          <div class="chart-title">Page views over time</div>
+          <div class="chart-description">
+            Daily page loads across the website
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="pageViewsChart"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <section class="section-block" id="referrers-details">
+        <div class="section-heading">
+          <h2>Referring domains</h2>
+          <span>External websites sending visitors</span>
+        </div>
+        <div class="charts-grid equal">
+          <article class="card chart-card">
+            <div class="chart-title">Referrer share</div>
+            <div class="chart-description">
+              Share of page views by external domain
             </div>
+            <div class="chart-wrap"><canvas id="referrerChart"></canvas></div>
+          </article>
+          <article class="card list-card">
+            <div class="chart-title">Referrer breakdown</div>
+            <div class="chart-description">Top external referring domains</div>
+            <div class="data-list" id="referrerList">
+              <div class="empty">Waiting for analytics data...</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block" id="downloads-details">
+        <div class="section-heading">
+          <h2>Downloads</h2>
+          <span>Successful download activity · Last 30 days</span>
+        </div>
+        <section class="download-group" id="blade-downloads">
+          <div class="download-group-heading">
+            <h3>BLADE downloads</h3>
+            <span class="group-total" id="bladeTotal">Total: —</span>
+          </div>
+          <div class="platform-grid">
+            <article class="card platform-card">
+              <div class="platform-label">
+                <span class="platform-icon">⌘</span>Linux
+              </div>
+              <div class="platform-value" id="bladeLinux">—</div>
+            </article>
+            <article class="card platform-card">
+              <div class="platform-label">
+                <span class="platform-icon">⌘</span>macOS
+              </div>
+              <div class="platform-value" id="bladeMac">—</div>
+            </article>
+            <article class="card platform-card">
+              <div class="platform-label">
+                <span class="platform-icon">▦</span>Windows
+              </div>
+              <div class="platform-value" id="bladeWindows">—</div>
+            </article>
+          </div>
+          <div class="charts-grid">
             <article class="card chart-card">
-                <div class="chart-title">Most popular pages</div>
-                <div class="chart-description">Top pages ranked by page views</div>
-                <div class="chart-wrap tall"><canvas id="pagesChart"></canvas></div>
+              <div class="chart-title">BLADE downloads over time</div>
+              <div class="chart-description">
+                Daily BLADE downloads across all platforms
+              </div>
+              <div class="chart-wrap">
+                <canvas id="bladeDailyChart"></canvas>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <div class="chart-title">BLADE platform share</div>
+              <div class="chart-description">Downloads by operating system</div>
+              <div class="chart-wrap">
+                <canvas id="bladePlatformChart"></canvas>
+              </div>
+            </article>
+          </div>
+          <div class="charts-grid equal">
+            <article class="card chart-card">
+              <div class="chart-title">BLADE download devices</div>
+              <div class="chart-description">
+                Device categories used to download BLADE
+              </div>
+              <div class="chart-wrap">
+                <canvas id="bladeDeviceChart"></canvas>
+              </div>
             </article>
             <article class="card list-card">
-                <div class="section-heading">
-                    <h2>Page breakdown</h2><span>Top 15 pages</span>
-                </div>
-                <div class="data-list" id="pageList">
-                    <div class="empty">Waiting for analytics data...</div>
-                </div>
+              <div class="chart-title">BLADE download referrers</div>
+              <div class="data-list" id="bladeReferrers">
+                <div class="empty">Waiting for download data...</div>
+              </div>
             </article>
+          </div>
+          <article class="card list-card">
+            <div class="section-heading">
+              <h2>BLADE download pages</h2>
+              <span>Top pages by downloads</span>
+            </div>
+            <div class="data-list" id="bladePages">
+              <div class="empty">Waiting for download data...</div>
+            </div>
+          </article>
         </section>
 
-        <section class="section-block" id="pageviews-details">
-            <div class="section-heading">
-                <h2>Page views</h2><span>Total page loads · Last 30 days</span>
-            </div>
+        <section class="download-group" id="tyxar-downloads">
+          <div class="download-group-heading">
+            <h3>Tyxar downloads</h3>
+            <span class="group-total" id="tyxarTotal">Total: —</span>
+          </div>
+          <div class="platform-grid">
+            <article class="card platform-card">
+              <div class="platform-label">
+                <span class="platform-icon">⌘</span>Linux
+              </div>
+              <div class="platform-value" id="tyxarLinux">—</div>
+            </article>
+            <article class="card platform-card">
+              <div class="platform-label">
+                <span class="platform-icon">⌘</span>macOS
+              </div>
+              <div class="platform-value" id="tyxarMac">—</div>
+            </article>
+            <article class="card platform-card">
+              <div class="platform-label">
+                <span class="platform-icon">▦</span>Windows
+              </div>
+              <div class="platform-value" id="tyxarWindows">—</div>
+            </article>
+          </div>
+          <div class="charts-grid">
             <article class="card chart-card">
-                <div class="chart-title">Page views over time</div>
-                <div class="chart-description">Daily page loads across the website</div>
-                <div class="chart-wrap tall"><canvas id="pageViewsChart"></canvas></div>
+              <div class="chart-title">Tyxar installations over time</div>
+              <div class="chart-description">
+                Successful installations recorded each day
+              </div>
+              <div class="chart-wrap">
+                <canvas id="tyxarDailyChart"></canvas>
+              </div>
             </article>
+            <article class="card chart-card">
+              <div class="chart-title">Tyxar platform share</div>
+              <div class="chart-description">
+                Successful installations by desktop operating system
+              </div>
+              <div class="chart-wrap">
+                <canvas id="tyxarPlatformChart"></canvas>
+              </div>
+            </article>
+          </div>
+          <div class="charts-grid equal">
+            <article class="card list-card">
+              <div class="chart-title">Tyxar installation sources</div>
+              <div class="data-list" id="tyxarReferrers">
+                <div class="empty">Waiting for installation data...</div>
+              </div>
+            </article>
+            <article class="card list-card">
+              <div class="chart-title">Tyxar installation pages</div>
+              <div class="data-list" id="tyxarPages">
+                <div class="empty">Waiting for installation data...</div>
+              </div>
+            </article>
+          </div>
         </section>
-
-        <section class="section-block" id="referrers-details">
-            <div class="section-heading">
-                <h2>Referring domains</h2><span>External websites sending visitors</span>
-            </div>
-            <div class="charts-grid equal">
-                <article class="card chart-card">
-                    <div class="chart-title">Referrer share</div>
-                    <div class="chart-description">Share of page views by external domain</div>
-                    <div class="chart-wrap"><canvas id="referrerChart"></canvas></div>
-                </article>
-                <article class="card list-card">
-                    <div class="chart-title">Referrer breakdown</div>
-                    <div class="chart-description">Top external referring domains</div>
-                    <div class="data-list" id="referrerList">
-                        <div class="empty">Waiting for analytics data...</div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section class="section-block" id="downloads-details">
-            <div class="section-heading">
-                <h2>Downloads</h2><span>Successful download activity · Last 30 days</span>
-            </div>
-            <section class="download-group" id="blade-downloads">
-                <div class="download-group-heading">
-                    <h3>BLADE downloads</h3><span class="group-total" id="bladeTotal">Total: —</span>
-                </div>
-                <div class="platform-grid">
-                    <article class="card platform-card">
-                        <div class="platform-label"><span class="platform-icon">⌘</span>Linux</div>
-                        <div class="platform-value" id="bladeLinux">—</div>
-                    </article>
-                    <article class="card platform-card">
-                        <div class="platform-label"><span class="platform-icon">⌘</span>macOS</div>
-                        <div class="platform-value" id="bladeMac">—</div>
-                    </article>
-                    <article class="card platform-card">
-                        <div class="platform-label"><span class="platform-icon">▦</span>Windows</div>
-                        <div class="platform-value" id="bladeWindows">—</div>
-                    </article>
-                </div>
-                <div class="charts-grid">
-                    <article class="card chart-card">
-                        <div class="chart-title">BLADE downloads over time</div>
-                        <div class="chart-description">Daily BLADE downloads across all platforms</div>
-                        <div class="chart-wrap"><canvas id="bladeDailyChart"></canvas></div>
-                    </article>
-                    <article class="card chart-card">
-                        <div class="chart-title">BLADE platform share</div>
-                        <div class="chart-description">Downloads by operating system</div>
-                        <div class="chart-wrap"><canvas id="bladePlatformChart"></canvas></div>
-                    </article>
-                </div>
-                <div class="charts-grid equal">
-                    <article class="card chart-card">
-                        <div class="chart-title">BLADE download devices</div>
-                        <div class="chart-description">Device categories used to download BLADE</div>
-                        <div class="chart-wrap"><canvas id="bladeDeviceChart"></canvas></div>
-                    </article>
-                    <article class="card list-card">
-                        <div class="chart-title">BLADE download referrers</div>
-                        <div class="data-list" id="bladeReferrers">
-                            <div class="empty">Waiting for download data...</div>
-                        </div>
-                    </article>
-                </div>
-                <article class="card list-card">
-                    <div class="section-heading">
-                        <h2>BLADE download pages</h2><span>Top pages by downloads</span>
-                    </div>
-                    <div class="data-list" id="bladePages">
-                        <div class="empty">Waiting for download data...</div>
-                    </div>
-                </article>
-            </section>
-
-            <section class="download-group" id="tyxar-downloads">
-                <div class="download-group-heading">
-                    <h3>Tyxar downloads</h3><span class="group-total" id="tyxarTotal">Total: —</span>
-                </div>
-                <div class="platform-grid">
-                    <article class="card platform-card">
-                        <div class="platform-label"><span class="platform-icon">⌘</span>Linux</div>
-                        <div class="platform-value" id="tyxarLinux">—</div>
-                    </article>
-                    <article class="card platform-card">
-                        <div class="platform-label"><span class="platform-icon">⌘</span>macOS</div>
-                        <div class="platform-value" id="tyxarMac">—</div>
-                    </article>
-                    <article class="card platform-card">
-                        <div class="platform-label"><span class="platform-icon">▦</span>Windows</div>
-                        <div class="platform-value" id="tyxarWindows">—</div>
-                    </article>
-                </div>
-                <div class="charts-grid">
-                    <article class="card chart-card">
-                        <div class="chart-title">Tyxar installations over time</div>
-                        <div class="chart-description">Successful installations recorded each day</div>
-                        <div class="chart-wrap"><canvas id="tyxarDailyChart"></canvas></div>
-                    </article>
-                    <article class="card chart-card">
-                        <div class="chart-title">Tyxar platform share</div>
-                        <div class="chart-description">Successful installations by desktop operating system</div>
-                        <div class="chart-wrap"><canvas id="tyxarPlatformChart"></canvas></div>
-                    </article>
-                </div>
-                <div class="charts-grid equal">
-                    <article class="card list-card">
-                        <div class="chart-title">Tyxar installation sources</div>
-                        <div class="data-list" id="tyxarReferrers">
-                            <div class="empty">Waiting for installation data...</div>
-                        </div>
-                    </article>
-                    <article class="card list-card">
-                        <div class="chart-title">Tyxar installation pages</div>
-                        <div class="data-list" id="tyxarPages">
-                            <div class="empty">Waiting for installation data...</div>
-                        </div>
-                    </article>
-                </div>
-            </section>
-        </section>
-        <footer><span>Tyxar · Private analytics dashboard</span><span>Last successful update: <span
-                    id="lastUpdated">Waiting...</span></span></footer>
+      </section>
+      <footer>
+        <span>Tyxar · Private analytics dashboard</span
+        ><span
+          >Last successful update:
+          <span id="lastUpdated">Waiting...</span></span
+        >
+      </footer>
     </main>
     <footer id="footer"></footer>
     <script src="/tyxar_web/script.js"></script>
     <script>
-        function loadSharedHeaderAndFooter() {
-            fetch('/tyxar_web/header.html').then(r => r.text()).then(html => { document.getElementById('header').innerHTML = html; if (window.initializeHeaderSearch) window.initializeHeaderSearch(); });
-            fetch('/tyxar_web/footer.html').then(r => r.text()).then(html => { document.getElementById('footer').innerHTML = html; });
+      function loadSharedHeaderAndFooter() {
+        fetch("/tyxar_web/header.html")
+          .then((r) => r.text())
+          .then((html) => {
+            document.getElementById("header").innerHTML = html;
+            if (window.initializeHeaderSearch) window.initializeHeaderSearch();
+          });
+        fetch("/tyxar_web/footer.html")
+          .then((r) => r.text())
+          .then((html) => {
+            document.getElementById("footer").innerHTML = html;
+          });
+      }
+      loadSharedHeaderAndFooter();
+      (() => {
+        const API_URL =
+          "https://wkqwgpautvtavwkbpcpa.supabase.co/functions/v1/traffic-stats";
+        const SUPABASE_KEY = "sb_publishable_ggrinviPAGeKXcVrXlB6Bg_uaRZKAnB";
+        const REFRESH_INTERVAL = 3000;
+        let refreshing = false,
+          hasLoaded = false;
+        const numberFormat = new Intl.NumberFormat();
+        const palette = [
+          "#63b3ed",
+          "#4299e1",
+          "#718096",
+          "#40d9a0",
+          "#a78bfa",
+          "#f6ad55",
+          "#a0aec0",
+          "#e2e8f0",
+        ];
+        Chart.defaults.color = "#a0aec0";
+        Chart.defaults.font.family = 'Inter,"Segoe UI",Arial,sans-serif';
+        Chart.defaults.font.size = 11;
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        Chart.defaults.plugins.legend.labels.boxWidth = 8;
+        Chart.defaults.plugins.legend.labels.padding = 15;
+        const gridColor = "rgba(148,163,184,.09)";
+        const base = {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1350, easing: "easeOutCubic" },
+          plugins: {
+            tooltip: {
+              backgroundColor: "#172235",
+              borderColor: "rgba(148,163,184,.2)",
+              borderWidth: 1,
+              padding: 11,
+              titleColor: "#fff",
+              bodyColor: "#cbd5e1",
+              displayColors: true,
+              boxPadding: 4,
+            },
+          },
+        };
+        const lineOptions = {
+          ...base,
+          interaction: { intersect: false, mode: "index" },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 9 } },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: { precision: 0 },
+            },
+          },
+          plugins: { ...base.plugins, legend: { display: false } },
+        };
+        const doughnutOptions = {
+          ...base,
+          cutout: "67%",
+          plugins: { ...base.plugins, legend: { position: "bottom" } },
+        };
+        const make = (id, type, data, options) =>
+          new Chart(document.getElementById(id), { type, data, options });
+        const sessionsChart = make(
+          "sessionsChart",
+          "line",
+          {
+            labels: [],
+            datasets: [
+              {
+                label: "Sessions",
+                data: [],
+                borderColor: "#63b3ed",
+                backgroundColor: "rgba(99,179,237,.13)",
+                fill: true,
+                tension: 0.36,
+                borderWidth: 2.5,
+                pointRadius: 2,
+                pointHoverRadius: 6,
+              },
+            ],
+          },
+          lineOptions,
+        );
+        const pageViewsChart = make(
+          "pageViewsChart",
+          "line",
+          {
+            labels: [],
+            datasets: [
+              {
+                label: "Page views",
+                data: [],
+                borderColor: "#40d9a0",
+                backgroundColor: "rgba(64,217,160,.12)",
+                fill: true,
+                tension: 0.36,
+                borderWidth: 2.5,
+                pointRadius: 2,
+              },
+            ],
+          },
+          lineOptions,
+        );
+        const deviceChart = make(
+          "deviceChart",
+          "doughnut",
+          {
+            labels: [],
+            datasets: [
+              {
+                data: [],
+                backgroundColor: palette,
+                borderColor: "#172235",
+                borderWidth: 4,
+                hoverOffset: 9,
+              },
+            ],
+          },
+          doughnutOptions,
+        );
+        const pagesChart = make(
+          "pagesChart",
+          "bar",
+          {
+            labels: [],
+            datasets: [
+              {
+                label: "Page views",
+                data: [],
+                backgroundColor: palette,
+                borderRadius: 7,
+                borderSkipped: false,
+                barThickness: 17,
+              },
+            ],
+          },
+          {
+            ...base,
+            indexAxis: "y",
+            plugins: { ...base.plugins, legend: { display: false } },
+            scales: {
+              x: {
+                beginAtZero: true,
+                grid: { color: gridColor },
+                ticks: { precision: 0 },
+              },
+              y: { grid: { display: false } },
+            },
+          },
+        );
+        const referrerChart = make(
+          "referrerChart",
+          "doughnut",
+          {
+            labels: [],
+            datasets: [
+              {
+                data: [],
+                backgroundColor: palette,
+                borderColor: "#172235",
+                borderWidth: 4,
+                hoverOffset: 9,
+              },
+            ],
+          },
+          doughnutOptions,
+        );
+        const bladeDailyChart = make(
+          "bladeDailyChart",
+          "line",
+          {
+            labels: [],
+            datasets: [
+              {
+                label: "Downloads",
+                data: [],
+                borderColor: "#40d9a0",
+                backgroundColor: "rgba(64,217,160,.12)",
+                fill: true,
+                tension: 0.36,
+                borderWidth: 2.5,
+                pointRadius: 2,
+              },
+            ],
+          },
+          lineOptions,
+        );
+        const bladePlatformChart = make(
+          "bladePlatformChart",
+          "doughnut",
+          {
+            labels: [],
+            datasets: [
+              {
+                data: [],
+                backgroundColor: ["#40d9a0", "#63b3ed", "#718096"],
+                borderColor: "#172235",
+                borderWidth: 4,
+                hoverOffset: 9,
+              },
+            ],
+          },
+          doughnutOptions,
+        );
+        const bladeDeviceChart = make(
+          "bladeDeviceChart",
+          "doughnut",
+          {
+            labels: [],
+            datasets: [
+              {
+                data: [],
+                backgroundColor: palette,
+                borderColor: "#172235",
+                borderWidth: 4,
+                hoverOffset: 9,
+              },
+            ],
+          },
+          doughnutOptions,
+        );
+        const tyxarDailyChart = make(
+          "tyxarDailyChart",
+          "line",
+          {
+            labels: [],
+            datasets: [
+              {
+                label: "Installations",
+                data: [],
+                borderColor: "#a78bfa",
+                backgroundColor: "rgba(167,139,250,.13)",
+                fill: true,
+                tension: 0.36,
+                borderWidth: 2.5,
+                pointRadius: 2,
+              },
+            ],
+          },
+          lineOptions,
+        );
+        const tyxarPlatformChart = make(
+          "tyxarPlatformChart",
+          "doughnut",
+          {
+            labels: [],
+            datasets: [
+              {
+                data: [],
+                backgroundColor: ["#40d9a0", "#63b3ed", "#a78bfa"],
+                borderColor: "#172235",
+                borderWidth: 4,
+                hoverOffset: 9,
+              },
+            ],
+          },
+          doughnutOptions,
+        );
+        const setText = (id, value) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = value;
+        };
+        const fmt = (v) => numberFormat.format(Number(v) || 0);
+        const dateLabels = (items) =>
+          items.map((x) =>
+            new Date(x.name + "T00:00:00").toLocaleDateString(undefined, {
+              day: "numeric",
+              month: "short",
+            }),
+          );
+        function status(ok) {
+          document.getElementById("liveStatus").classList.toggle("error", !ok);
+          setText(
+            "statusText",
+            ok ? "Live · Updating" : "Connection issue · Retrying",
+          );
         }
-        loadSharedHeaderAndFooter();
-        (() => {
-            const API_URL = "https://wkqwgpautvtavwkbpcpa.supabase.co/functions/v1/traffic-stats";
-            const SUPABASE_KEY = "sb_publishable_ggrinviPAGeKXcVrXlB6Bg_uaRZKAnB";
-            const REFRESH_INTERVAL = 3000;
-            let refreshing = false, hasLoaded = false;
-            const numberFormat = new Intl.NumberFormat();
-            const palette = ["#63b3ed", "#4299e1", "#718096", "#40d9a0", "#a78bfa", "#f6ad55", "#a0aec0", "#e2e8f0"];
-            Chart.defaults.color = "#a0aec0"; Chart.defaults.font.family = 'Inter,"Segoe UI",Arial,sans-serif'; Chart.defaults.font.size = 11;
-            Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.boxWidth = 8; Chart.defaults.plugins.legend.labels.padding = 15;
-            const gridColor = "rgba(148,163,184,.09)";
-            const base = { responsive: true, maintainAspectRatio: false, animation: { duration: 1350, easing: "easeOutCubic" }, plugins: { tooltip: { backgroundColor: "#172235", borderColor: "rgba(148,163,184,.2)", borderWidth: 1, padding: 11, titleColor: "#fff", bodyColor: "#cbd5e1", displayColors: true, boxPadding: 4 } } };
-            const lineOptions = { ...base, interaction: { intersect: false, mode: "index" }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 9 } }, y: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0 } } }, plugins: { ...base.plugins, legend: { display: false } } };
-            const doughnutOptions = { ...base, cutout: "67%", plugins: { ...base.plugins, legend: { position: "bottom" } } };
-            const make = (id, type, data, options) => new Chart(document.getElementById(id), { type, data, options });
-            const sessionsChart = make("sessionsChart", "line", { labels: [], datasets: [{ label: "Sessions", data: [], borderColor: "#63b3ed", backgroundColor: "rgba(99,179,237,.13)", fill: true, tension: .36, borderWidth: 2.5, pointRadius: 2, pointHoverRadius: 6 }] }, lineOptions);
-            const pageViewsChart = make("pageViewsChart", "line", { labels: [], datasets: [{ label: "Page views", data: [], borderColor: "#40d9a0", backgroundColor: "rgba(64,217,160,.12)", fill: true, tension: .36, borderWidth: 2.5, pointRadius: 2 }] }, lineOptions);
-            const deviceChart = make("deviceChart", "doughnut", { labels: [], datasets: [{ data: [], backgroundColor: palette, borderColor: "#172235", borderWidth: 4, hoverOffset: 9 }] }, doughnutOptions);
-            const pagesChart = make("pagesChart", "bar", { labels: [], datasets: [{ label: "Page views", data: [], backgroundColor: palette, borderRadius: 7, borderSkipped: false, barThickness: 17 }] }, { ...base, indexAxis: "y", plugins: { ...base.plugins, legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0 } }, y: { grid: { display: false } } } });
-            const referrerChart = make("referrerChart", "doughnut", { labels: [], datasets: [{ data: [], backgroundColor: palette, borderColor: "#172235", borderWidth: 4, hoverOffset: 9 }] }, doughnutOptions);
-            const bladeDailyChart = make("bladeDailyChart", "line", { labels: [], datasets: [{ label: "Downloads", data: [], borderColor: "#40d9a0", backgroundColor: "rgba(64,217,160,.12)", fill: true, tension: .36, borderWidth: 2.5, pointRadius: 2 }] }, lineOptions);
-            const bladePlatformChart = make("bladePlatformChart", "doughnut", { labels: [], datasets: [{ data: [], backgroundColor: ["#40d9a0", "#63b3ed", "#718096"], borderColor: "#172235", borderWidth: 4, hoverOffset: 9 }] }, doughnutOptions);
-            const bladeDeviceChart = make("bladeDeviceChart", "doughnut", { labels: [], datasets: [{ data: [], backgroundColor: palette, borderColor: "#172235", borderWidth: 4, hoverOffset: 9 }] }, doughnutOptions);
-            const tyxarDailyChart = make("tyxarDailyChart", "line", { labels: [], datasets: [{ label: "Installations", data: [], borderColor: "#a78bfa", backgroundColor: "rgba(167,139,250,.13)", fill: true, tension: .36, borderWidth: 2.5, pointRadius: 2 }] }, lineOptions);
-            const tyxarPlatformChart = make("tyxarPlatformChart", "doughnut", { labels: [], datasets: [{ data: [], backgroundColor: ["#40d9a0", "#63b3ed", "#a78bfa"], borderColor: "#172235", borderWidth: 4, hoverOffset: 9 }] }, doughnutOptions);
-            const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-            const fmt = v => numberFormat.format(Number(v) || 0);
-            const dateLabels = items => items.map(x => new Date(x.name + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" }));
-            function status(ok) { document.getElementById("liveStatus").classList.toggle("error", !ok); setText("statusText", ok ? "Live · Updating" : "Connection issue · Retrying"); }
-            function updateChart(chart, labels, arrays) { chart.data.labels = labels; arrays.forEach((a, i) => chart.data.datasets[i].data = a); if (hasLoaded) chart.update("none"); else chart.update(); }
-            function updateDonut(chart, items) { chart.data.labels = items.map(x => x.name); chart.data.datasets[0].data = items.map(x => Number(x.value) || 0); if (hasLoaded) chart.update("none"); else chart.update(); }
-            function renderList(id, items, label, key) { const el = document.getElementById(id); if (!items || !items.length) { el.replaceChildren(Object.assign(document.createElement("div"), { className: "empty", textContent: "No data recorded in this period." })); return; } const frag = document.createDocumentFragment(); items.forEach(item => { const row = document.createElement("div"); row.className = "data-row"; const name = document.createElement("span"); name.className = "data-name"; name.textContent = item.name; const val = document.createElement("span"); val.className = "data-value"; val.textContent = fmt(item[key] ?? 0) + " " + label; row.append(name, val); frag.append(row); }); el.replaceChildren(frag); }
-            function platformValue(items, name) { const x = (items || []).find(v => String(v.name).toLowerCase() === name); return x ? Number(x.downloads) || 0 : 0; }
-            function updateBlade(d) { d = d || {}; const p = d.by_platform || [], daily = d.daily || []; setText("bladeLinux", fmt(platformValue(p, "linux"))); setText("bladeMac", fmt(platformValue(p, "mac"))); setText("bladeWindows", fmt(platformValue(p, "windows"))); setText("bladeTotal", "Total: " + fmt(d.total)); setText("bladeTotalTop", fmt(d.total)); updateChart(bladeDailyChart, dateLabels(daily), [daily.map(x => Number(x.downloads) || 0)]); updateDonut(bladePlatformChart, p.map(x => ({ name: x.name, value: x.downloads }))); updateDonut(bladeDeviceChart, (d.devices || []).map(x => ({ name: x.name, value: x.downloads }))); renderList("bladeReferrers", d.referrers || [], "downloads", "downloads"); renderList("bladePages", d.pages || [], "downloads", "downloads"); }
-            function updateTyxar(d) { d = d || {}; const p = d.by_platform || [], daily = d.daily || []; setText("tyxarLinux", fmt(platformValue(p, "linux"))); setText("tyxarMac", fmt(platformValue(p, "mac"))); setText("tyxarWindows", fmt(platformValue(p, "windows"))); setText("tyxarTotal", "Total: " + fmt(d.total)); setText("tyxarTotalTop", fmt(d.total)); updateChart(tyxarDailyChart, dateLabels(daily), [daily.map(x => Number(x.downloads) || 0)]); updateDonut(tyxarPlatformChart, p.map(x => ({ name: x.name, value: x.downloads }))); renderList("tyxarReferrers", d.referrers || [], "installs", "downloads"); renderList("tyxarPages", d.pages || [], "installs", "downloads"); }
-            function updateDashboard(data) { const totals = data.totals || {}, pages = data.pages || [], daily = data.daily || [], refs = data.referrers || [], devices = data.devices || [], blade = data.blade_downloads || {}, tyxar = data.tyxar_downloads || {}; setText("sessions", fmt(totals.sessions)); setText("pageViews", fmt(totals.page_views)); setText("pagesTracked", fmt(pages.length)); setText("referrerCount", fmt(refs.length)); const b = Number(blade.total) || 0, t = Number(tyxar.total) || 0; setText("downloadTotal", fmt(b + t)); updateChart(sessionsChart, dateLabels(daily), [daily.map(x => Number(x.sessions) || 0)]); updateChart(pageViewsChart, dateLabels(daily), [daily.map(x => Number(x.page_views) || 0)]); updateDonut(deviceChart, devices.map(x => ({ name: x.name, value: x.page_views }))); const top = pages.slice(0, 10).reverse(); updateChart(pagesChart, top.map(x => x.name), [top.map(x => Number(x.page_views) || 0)]); updateDonut(referrerChart, refs.map(x => ({ name: x.name, value: x.page_views }))); renderList("pageList", pages, "views", "page_views"); renderList("referrerList", refs, "views", "page_views"); updateBlade(blade); updateTyxar(tyxar); setText("lastUpdated", data.generated_at ? new Date(data.generated_at).toLocaleTimeString() : new Date().toLocaleTimeString()); hasLoaded = true; }
-            async function refresh() { if (refreshing) return; refreshing = true; try { const response = await fetch(API_URL, { method: "GET", headers: { apikey: SUPABASE_KEY }, cache: "no-store" }); if (!response.ok) throw new Error("HTTP " + response.status); const data = await response.json(); if (!data.ok || !data.totals) throw new Error("Invalid analytics response"); updateDashboard(data); status(true); } catch (error) { console.warn("[Analytics] Refresh failed:", error); status(false); } finally { refreshing = false; } }
-            refresh(); setInterval(refresh, REFRESH_INTERVAL);
-        })();
+        function updateChart(chart, labels, arrays) {
+          chart.data.labels = labels;
+          arrays.forEach((a, i) => (chart.data.datasets[i].data = a));
+          if (hasLoaded) chart.update("none");
+          else chart.update();
+        }
+        function updateDonut(chart, items) {
+          chart.data.labels = items.map((x) => x.name);
+          chart.data.datasets[0].data = items.map((x) => Number(x.value) || 0);
+          if (hasLoaded) chart.update("none");
+          else chart.update();
+        }
+        function renderList(id, items, label, key) {
+          const el = document.getElementById(id);
+          if (!items || !items.length) {
+            el.replaceChildren(
+              Object.assign(document.createElement("div"), {
+                className: "empty",
+                textContent: "No data recorded in this period.",
+              }),
+            );
+            return;
+          }
+          const frag = document.createDocumentFragment();
+          items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "data-row";
+            const name = document.createElement("span");
+            name.className = "data-name";
+            name.textContent = item.name;
+            const val = document.createElement("span");
+            val.className = "data-value";
+            val.textContent = fmt(item[key] ?? 0) + " " + label;
+            row.append(name, val);
+            frag.append(row);
+          });
+          el.replaceChildren(frag);
+        }
+        function platformValue(items, name) {
+          const x = (items || []).find(
+            (v) => String(v.name).toLowerCase() === name,
+          );
+          return x ? Number(x.downloads) || 0 : 0;
+        }
+        function updateBlade(d) {
+          d = d || {};
+          const p = d.by_platform || [],
+            daily = d.daily || [];
+          setText("bladeLinux", fmt(platformValue(p, "linux")));
+          setText("bladeMac", fmt(platformValue(p, "mac")));
+          setText("bladeWindows", fmt(platformValue(p, "windows")));
+          setText("bladeTotal", "Total: " + fmt(d.total));
+          setText("bladeTotalTop", fmt(d.total));
+          updateChart(bladeDailyChart, dateLabels(daily), [
+            daily.map((x) => Number(x.downloads) || 0),
+          ]);
+          updateDonut(
+            bladePlatformChart,
+            p.map((x) => ({ name: x.name, value: x.downloads })),
+          );
+          updateDonut(
+            bladeDeviceChart,
+            (d.devices || []).map((x) => ({
+              name: x.name,
+              value: x.downloads,
+            })),
+          );
+          renderList(
+            "bladeReferrers",
+            d.referrers || [],
+            "downloads",
+            "downloads",
+          );
+          renderList("bladePages", d.pages || [], "downloads", "downloads");
+        }
+        function updateTyxar(d) {
+          d = d || {};
+          const p = d.by_platform || [],
+            daily = d.daily || [];
+          setText("tyxarLinux", fmt(platformValue(p, "linux")));
+          setText("tyxarMac", fmt(platformValue(p, "mac")));
+          setText("tyxarWindows", fmt(platformValue(p, "windows")));
+          setText("tyxarTotal", "Total: " + fmt(d.total));
+          setText("tyxarTotalTop", fmt(d.total));
+          updateChart(tyxarDailyChart, dateLabels(daily), [
+            daily.map((x) => Number(x.downloads) || 0),
+          ]);
+          updateDonut(
+            tyxarPlatformChart,
+            p.map((x) => ({ name: x.name, value: x.downloads })),
+          );
+          renderList(
+            "tyxarReferrers",
+            d.referrers || [],
+            "installs",
+            "downloads",
+          );
+          renderList("tyxarPages", d.pages || [], "installs", "downloads");
+        }
+        function updateDashboard(data) {
+          const totals = data.totals || {},
+            pages = data.pages || [],
+            daily = data.daily || [],
+            refs = data.referrers || [],
+            devices = data.devices || [],
+            blade = data.blade_downloads || {},
+            tyxar = data.tyxar_downloads || {};
+          setText("sessions", fmt(totals.sessions));
+          setText("pageViews", fmt(totals.page_views));
+          setText("pagesTracked", fmt(pages.length));
+          setText("referrerCount", fmt(refs.length));
+          const b = Number(blade.total) || 0,
+            t = Number(tyxar.total) || 0;
+          setText("downloadTotal", fmt(b + t));
+          updateChart(sessionsChart, dateLabels(daily), [
+            daily.map((x) => Number(x.sessions) || 0),
+          ]);
+          updateChart(pageViewsChart, dateLabels(daily), [
+            daily.map((x) => Number(x.page_views) || 0),
+          ]);
+          updateDonut(
+            deviceChart,
+            devices.map((x) => ({ name: x.name, value: x.page_views })),
+          );
+          const top = pages.slice(0, 10).reverse();
+          updateChart(
+            pagesChart,
+            top.map((x) => x.name),
+            [top.map((x) => Number(x.page_views) || 0)],
+          );
+          updateDonut(
+            referrerChart,
+            refs.map((x) => ({ name: x.name, value: x.page_views })),
+          );
+          renderList("pageList", pages, "views", "page_views");
+          renderList("referrerList", refs, "views", "page_views");
+          updateBlade(blade);
+          updateTyxar(tyxar);
+          setText(
+            "lastUpdated",
+            data.generated_at
+              ? new Date(data.generated_at).toLocaleTimeString()
+              : new Date().toLocaleTimeString(),
+          );
+          hasLoaded = true;
+        }
+        async function refresh() {
+          if (refreshing) return;
+          refreshing = true;
+          try {
+            const response = await fetch(API_URL, {
+              method: "GET",
+              headers: { apikey: SUPABASE_KEY },
+              cache: "no-store",
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const data = await response.json();
+            if (!data.ok || !data.totals)
+              throw new Error("Invalid analytics response");
+            updateDashboard(data);
+            status(true);
+          } catch (error) {
+            console.warn("[Analytics] Refresh failed:", error);
+            status(false);
+          } finally {
+            refreshing = false;
+          }
+        }
+        refresh();
+        setInterval(refresh, REFRESH_INTERVAL);
+      })();
     </script>
-</body>
-
+  </body>
 </html>
