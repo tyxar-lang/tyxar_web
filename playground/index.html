@@ -110,11 +110,14 @@
             });
 
         const sampleCode = `Variables:
-    the count is 1 as a digit
+    the secret_number is 7 as a digit
+    the guess is ""
 
-change the count to 7
-write the original value of the count
-write the datatype of the count`;
+input the guess "Guess the Secret Number: "
+if the guess is equal to the secret_number, then
+    write "You got it!"
+if the guess is not the secret_number, then
+    write "Not quite. Try again!"`;
 
         let editor;
         let currentCode = sampleCode;
