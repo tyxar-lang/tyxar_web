@@ -26,27 +26,20 @@
 
         .code-reference .code-filter-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
             gap: 1rem;
         }
 
         .code-reference .warning-filter-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
             gap: 1rem;
             margin-top: 1.25rem;
         }
 
-        .code-reference .code-search-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-bottom: 0.8rem;
-        }
-
         .code-reference .code-filter-heading {
-            margin: 0;
+            margin: 0 0 0.8rem;
+            font-size: 1.2rem;
         }
 
         .code-reference .code-filter {
@@ -118,20 +111,32 @@
             align-items: center;
             gap: 0.35rem;
             flex: 0 0 auto;
-            padding: 0.35rem 0.55rem;
+            width: max-content;
+            min-height: 34px;
+            margin: 0;
+            padding: 0.35rem 0.75rem;
             border: 1px solid #8796a5;
-            border-radius: 6px;
+            border-radius: 999px;
             background: #fff;
             color: #1a202c;
             cursor: pointer;
             font-size: 0.9rem;
+            font-weight: 600;
             line-height: 1;
+            white-space: nowrap;
+            box-shadow: none;
+            justify-self: end;
+            align-self: end;
         }
 
         .code-reference .code-filter-clear:hover,
         .code-reference .code-filter-clear:focus-visible {
             border-color: #4299e1;
             outline: 2px solid rgba(66, 153, 225, 0.35);
+            background: #fff;
+            color: #1a202c;
+            transform: none;
+            box-shadow: none;
         }
 
         .code-reference .code-result-count {
@@ -226,8 +231,16 @@
 
             .code-reference .code-filter-grid,
             .code-reference .warning-filter-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0, 1fr) auto;
                 gap: 0.75rem;
+            }
+
+            .code-reference .code-filter {
+                grid-column: 1 / -1;
+            }
+
+            .code-reference .code-filter-clear {
+                grid-column: 2;
             }
 
             .code-reference .code-entry {
@@ -277,13 +290,7 @@
                         <p><span class="error-status">Error</span> Errors are shown in red and stop the running program.</p>
                     </div>
                     <div class="code-search-panel">
-                        <div class="code-search-heading">
-                            <h3 class="code-filter-heading">Search errors</h3>
-                            <button class="code-filter-clear" id="clearErrorFilters" type="button"
-                                aria-label="Clear error search" title="Clear error search">
-                                <span aria-hidden="true">×</span> Clear search
-                            </button>
-                        </div>
+                        <h3 class="code-filter-heading">Search errors</h3>
                         <div class="code-filter-grid">
                             <div class="code-filter">
                                 <label for="errorDetectionFilter">Detection area</label>
@@ -312,6 +319,10 @@
                                     aria-expanded="false">
                                 <div class="code-suggestions" id="errorSpecificCodeSuggestions" role="listbox" hidden></div>
                             </div>
+                            <button class="code-filter-clear" id="clearErrorFilters" type="button"
+                                aria-label="Clear error search" title="Clear error search">
+                                <span aria-hidden="true">×</span> Clear search
+                            </button>
                         </div>
                         <p class="code-search-hint">
                             Filters work independently. Type to find a value, then select a suggestion.
@@ -502,13 +513,7 @@
                         <p><span class="warning-status">Warning</span> The warning reference currently contains the code listed below.</p>
                     </div>
                     <div class="code-search-panel">
-                        <div class="code-search-heading">
-                            <h3 class="code-filter-heading">Search warnings</h3>
-                            <button class="code-filter-clear" id="clearWarningFilters" type="button"
-                                aria-label="Clear warning search" title="Clear warning search">
-                                <span aria-hidden="true">×</span> Clear search
-                            </button>
-                        </div>
+                        <h3 class="code-filter-heading">Search warnings</h3>
                         <div class="warning-filter-grid">
                             <div class="code-filter">
                                 <label for="warningCategoryFilter">Warning category</label>
@@ -528,6 +533,10 @@
                                     aria-expanded="false">
                                 <div class="code-suggestions" id="warningSpecificCodeSuggestions" role="listbox" hidden></div>
                             </div>
+                            <button class="code-filter-clear" id="clearWarningFilters" type="button"
+                                aria-label="Clear warning search" title="Clear warning search">
+                                <span aria-hidden="true">×</span> Clear search
+                            </button>
                         </div>
                         <p class="code-search-hint">
                             Warning filters are separate from error filters. Type to find a category or code.
