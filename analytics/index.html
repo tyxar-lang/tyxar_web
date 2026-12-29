@@ -669,18 +669,11 @@
           <span>Where visitors are browsing</span>
         </div>
         <article class="card chart-card">
-          <div class="chart-title">Most popular pages</div>
-          <div class="chart-description">Top pages ranked by page views</div>
+          <div class="chart-title">Page views by page</div>
+          <div class="chart-description">
+            All tracked pages ranked by views, with the most-viewed page first
+          </div>
           <div class="chart-wrap tall"><canvas id="pagesChart"></canvas></div>
-        </article>
-        <article class="card list-card">
-          <div class="section-heading">
-            <h2>Page breakdown</h2>
-            <span>Top 15 pages</span>
-          </div>
-          <div class="data-list" id="pageList">
-            <div class="empty">Waiting for analytics data...</div>
-          </div>
         </article>
       </section>
 
@@ -1286,17 +1279,22 @@
             deviceChart,
             devices.map((x) => ({ name: x.name, value: x.page_views })),
           );
-          const top = pages.slice(0, 10).reverse();
+          const rankedPages = pages.slice().sort(
+            (a, b) =>
+              (Number(b.page_views) || 0) - (Number(a.page_views) || 0),
+          );
+          const chartPages = rankedPages.slice().reverse();
+          pagesChart.canvas.parentElement.style.height =
+            Math.max(315, chartPages.length * 32) + "px";
           updateChart(
             pagesChart,
-            top.map((x) => x.name),
-            [top.map((x) => Number(x.page_views) || 0)],
+            chartPages.map((x) => x.name),
+            [chartPages.map((x) => Number(x.page_views) || 0)],
           );
           updateDonut(
             referrerChart,
             refs.map((x) => ({ name: x.name, value: x.page_views })),
           );
-          renderList("pageList", pages, "views", "page_views");
           renderList("referrerList", refs, "views", "page_views");
           updateBlade(blade);
           updateTyxar(tyxar);
