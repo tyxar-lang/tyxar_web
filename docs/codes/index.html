@@ -261,13 +261,20 @@
                 <section id="overview">
                     <h1>Tyxar Error and Warning Codes</h1>
                     <p>
-                        Use this reference to identify what a Tyxar diagnostic means and what to do next.
-                        Errors stop the running program; warnings report an issue without stopping it.
+                        This page explains the Tyxar error and warning codes, the situations that produce them,
+                        and the steps that can help resolve them. Use the detection area, category, and specific-code
+                        searches in each section to narrow the list, or browse the entries and read each explanation
+                        and suggested fix.
                     </p>
-                    <p>The error and warning codes listed below are presented in alphabetical order.</p>
                     <p>
-                        The error and warning sections each provide separate detection, category, and specific-code
-                        searches. Choose from the suggestions or type to narrow them down.
+                        <strong>The codes below are listed in alphabetical order.</strong> Error entries are grouped
+                        first by detection area and then by category; within each group, the numeric code suffixes
+                        are in ascending order. Warning codes are listed separately in their own section.
+                    </p>
+                    <p>
+                        An error stops the running program and is shown in red. A warning is shown in yellow and
+                        reports a potential issue without stopping the program, so it can continue while you review
+                        the flagged source.
                     </p>
                 </section>
 
@@ -560,7 +567,7 @@
                                     <td class="warning-code"><code>TX-WS001</code></td>
                                     <td>Syntax</td>
                                     <td>Illegal Character</td>
-                                    <td>Tyxar encountered a character that is not allowed. Check for typos, unsupported symbols, or characters that do not conform to the expected syntax.</td>
+                                    <td>Tyxar found a character in the source that is not valid at its current position in the language's syntax. This may be caused by a typo, an unsupported symbol, or a character used where only certain kinds of text are allowed. Review the surrounding source carefully and compare it with the syntax rules for that statement to identify a valid replacement or remove the unintended character.</td>
                                 </tr>
                                 <tr data-code-empty class="no-code-results" hidden>
                                     <td colspan="4">No warning codes match your search.</td>
@@ -584,49 +591,49 @@
     </script>
         <script>
             const errorExplanations = {
-                "TX-EA001": "Execution was interrupted by a keyboard interrupt, such as the user stopping the command. This is a deliberate stop signal, not necessarily a problem in the source code.",
-                "TX-EA002": "The parser reached the end of the source file while it was still waiting for part of a statement. Complete the unfinished expression or close any string, bracket, or parenthesis that was left open.",
-                "TX-EA003": "Tyxar encountered an internal failure that does not match a known error condition. Record what you were doing and report the issue so it can be investigated.",
-                "TX-EC001": "The command-line tool does not recognize the requested command. Check the spelling and use the help command to see the supported commands.",
-                "TX-EC002": "The command was run without a source file to process. Provide the path to the Tyxar program you want to run.",
-                "TX-EC003": "Tyxar could not find or access the source file at the supplied path. Verify the path, filename, and file permissions.",
-                "TX-EC004": "The supplied file is not identified as a Tyxar source file. Rename or choose a source file with the .txr extension.",
-                "TX-EC005": "The command contains an option that the command-line tool does not support. Check the command help and correct the option.",
-                "TX-ERA01": "An adjustment needs a numeric position in the target data, but the supplied position is not numeric. Provide a valid number for the position.",
-                "TX-ERA02": "The requested position is outside the target data's valid range. Choose a position that refers to an existing character in the target.",
-                "TX-ERA03": "This adjustment applies to every character and cannot use the point-specific form to limit its effect. Use the selective capitalization operation when only chosen characters should change.",
-                "TX-ERC01": "A constant is meant to keep its original value after it is assigned. If the value needs to change later, declare a regular variable and update it explicitly.",
-                "TX-ERD01": "The value being assigned does not match the kind of value the variable is declared to hold. Make the value match the declared type, or revise the declaration if it is incorrect.",
-                "TX-ERI01": "The input operation would replace a variable's existing value without an explicit update. Use the change operation to make the overwrite intentional and avoid losing data unexpectedly.",
-                "TX-ERM01": "An arithmetic operation received text or another non-numeric value. Make sure each operand is numeric before calculating.",
-                "TX-ERM02": "The divisor is zero, so the division has no valid result. Check the denominator and handle zero before performing the operation.",
-                "TX-ERO01": "An original-value search uses a numeric position to identify which earlier value is requested. Supply a number as the position.",
-                "TX-ERO02": "The requested earlier value is not available. The variable may not have been changed enough times to create that history; request an earlier existing version instead.",
-                "TX-ERV01": "The program uses a variable before it has been declared in the Variables umbrella. Add the variable to that declaration section before referring to it.",
-                "TX-ERV02": "A variable with this name has already been declared. Choose a different name, or use the change operation to update the existing variable.",
-                "TX-ERV03": "The value has been moved out of its original variable and now belongs to another variable. The original name no longer refers to it; use the new variable to access the value."
+                "TX-EA001": "Execution stopped after Tyxar received a keyboard interrupt, commonly when someone presses Ctrl+C in the terminal. This usually means the command was deliberately cancelled rather than that the source code contains an error. If the interruption was unexpected, check whether the terminal, editor, or parent process sent the stop signal.",
+                "TX-EA002": "The parser reached the end of the file while it was still waiting for the rest of a valid statement. This often happens when a string, bracket, parenthesis, or expression is left unfinished, or when a required word is missing near the end. Review the final lines and the statement immediately before them, then close or complete the unfinished construct.",
+                "TX-EA003": "Tyxar encountered an internal failure that does not match one of its recognized error conditions. The program could not continue because it does not know how to recover from that state. Note what command you ran and what the source was doing, then report those details so the unexpected failure can be investigated.",
+                "TX-EC001": "The command-line tool could not match the command name you entered to a supported operation. A misspelling, incomplete command, or command that is not available in this Tyxar version can cause this error. Check the command spelling and use the help output to confirm the available names and abbreviations.",
+                "TX-EC002": "The command was started without the path of a Tyxar source file to process. The command-line tool needs that path so it knows which program to run or inspect. Add the intended source filename after the command, and confirm that it is the file you meant to use.",
+                "TX-EC003": "Tyxar could not locate or open the source file at the path supplied on the command line. The file may be in a different directory, the path may be misspelled, or the current user may not have permission to read it. Check the current working directory, filename, path, and access permissions before trying again.",
+                "TX-EC004": "The file supplied to the command is not identified as a Tyxar source file because its name does not use the expected .txr extension. Select the actual Tyxar program file and verify its extension; changing an unrelated file's extension alone will not make it valid Tyxar source code.",
+                "TX-EC005": "The command includes an option that the selected command does not recognize. This can happen when an option is misspelled, belongs to another command, or is not supported by the installed version. Review the command's help output and remove or replace the unsupported option.",
+                "TX-ERA01": "An adjustment operation needs a numeric position so it can identify where in the target data to make a change. The supplied position was not a number that Tyxar could use as an index. Provide a valid numeric position and make sure the target data supports that position.",
+                "TX-ERA02": "The numeric position requested by the adjustment falls outside the range of positions available in the target data. A position beyond the target's length cannot identify a character to change. Check how long the target is and choose a position that refers to an existing character.",
+                "TX-ERA03": "The chosen capitalization adjustment is designed to affect all characters, so the point-specific form cannot restrict it to one position. This is a limitation of that adjustment form, not a problem with the character data. Use the selective capital operation when only particular characters should be changed.",
+                "TX-ERC01": "A constant represents a value that is intended to remain fixed after its initial assignment. Changing it later would contradict that declaration, so Tyxar rejects the update. If the value needs to vary during the program, declare a regular variable and update that variable instead.",
+                "TX-ERD01": "The value being assigned is not the kind of data that the receiving variable was declared to hold. For example, text cannot be assigned where a numeric value is required. Check both the assigned value and the variable's declared type, then make them agree or correct the declaration.",
+                "TX-ERI01": "The input operation is attempting to replace a variable that already holds data without an explicit update step. Tyxar blocks this implicit overwrite to help prevent existing information from being lost accidentally. Use the change operation when replacing the stored value is intentional.",
+                "TX-ERM01": "An arithmetic expression contains text or another value that is not numeric, so Tyxar cannot calculate a meaningful result. Every value used by arithmetic must have a numeric type, such as a digit or decimal. Check the inputs to the expression and convert or validate any non-numeric values before calculating.",
+                "TX-ERM02": "The expression attempts to divide by zero, which has no valid numeric result. This commonly occurs when a denominator is calculated dynamically and happens to evaluate to zero. Check the denominator before division and choose an appropriate response for the zero case.",
+                "TX-ERO01": "An original-value search needs a numeric position to identify which earlier value in a variable's history is requested. The supplied position was not numeric, so Tyxar could not determine which version to retrieve. Provide a valid number for the requested historical position.",
+                "TX-ERO02": "The requested earlier value does not exist in the variable's recorded history. This may happen when the variable has not been overwritten enough times to create that many earlier versions, or when the requested position is otherwise too high. Check how many prior values are available and request one that exists.",
+                "TX-ERV01": "The program refers to a variable that has not been declared in the Variables umbrella. Tyxar requires variables to be declared there before they are used so their names and initial values are known. Add the variable to that section and ensure that the spelling and capitalization match every later reference.",
+                "TX-ERV02": "A variable with the same name has already been declared, and Tyxar does not allow a second declaration to silently replace it. This protects the value already associated with that name. Choose a distinct name for a separate variable, or use the change operation to update the existing one.",
+                "TX-ERV03": "The value was moved from its original variable into a destination variable. After the move, the original variable no longer owns or provides access to that value. Refer to the destination variable wherever the moved value is needed."
             };
             const errorFixes = {
-                "TX-EA001": "Run the command again when ready.",
-                "TX-EA002": "Complete any unfinished statement and close open strings, brackets, or parentheses.",
-                "TX-EC001": "Use a supported command. Check the command list with tyxar --help.",
-                "TX-EC002": "Provide the path to a valid .txr source file.",
-                "TX-EC003": "Correct the file path and make sure the file is accessible.",
-                "TX-EC004": "Choose a Tyxar source file with the .txr extension.",
-                "TX-EC005": "Remove unsupported flags or replace them with supported options.",
-                "TX-ERA01": "Use a numeric position to identify the character to adjust.",
-                "TX-ERA02": "Check the target's length and choose a position within its bounds.",
-                "TX-ERA03": "Use the capital operation with a point-specific modifier to change only selected characters.",
-                "TX-ERC01": "Use a regular variable and update its value when changes are needed.",
-                "TX-ERD01": "Make the assigned value match the variable's declared type, or correct the declaration.",
-                "TX-ERI01": "Use change to update the variable explicitly instead of replacing its existing value directly.",
-                "TX-ERM01": "Convert or validate operands so every value in the calculation is numeric.",
-                "TX-ERM02": "Check that the denominator is not zero before dividing.",
-                "TX-ERO01": "Provide a numeric position for the earlier value you want to find.",
-                "TX-ERO02": "Request an earlier version that exists in the variable's assignment history.",
-                "TX-ERV01": "Declare the variable in the Variables umbrella before using it.",
-                "TX-ERV02": "Use a different variable name, or update the existing value with change.",
-                "TX-ERV03": "Use the destination variable to access the moved value."
+                "TX-EA001": "If you stopped the command intentionally, no source change is needed; save any work and start the command again when ready. If it stopped unexpectedly, check whether your terminal or another process sent an interrupt.",
+                "TX-EA002": "Inspect the end of the file and the statement just before it for missing terms or closing delimiters. Complete the statement and close every string, bracket, and parenthesis that was opened.",
+                "TX-EC001": "Check the command's spelling and compare it with the names shown by tyxar --help. Use one of the listed commands supported by your installed version.",
+                "TX-EC002": "Add the source file path to the command. Confirm that the path points to the Tyxar program you intend to run.",
+                "TX-EC003": "Verify the file's location and spelling, then correct the path or working directory. Make sure the file can be read with your current permissions.",
+                "TX-EC004": "Choose a genuine Tyxar source file with the .txr extension. Do not rely on renaming an unrelated file to make it valid source code.",
+                "TX-EC005": "Remove the unsupported option and check the command's help for accepted flags. If the option should be available, verify that your Tyxar version supports it.",
+                "TX-ERA01": "Supply a numeric position for the adjustment, and check that it identifies a valid location in the target data. If the position comes from another value, validate it before using it.",
+                "TX-ERA02": "Check the target data's length and select a position within its valid range. If the position is calculated, validate its value before performing the adjustment.",
+                "TX-ERA03": "Use the capitalization operation that supports selecting a particular position when only some characters should change. Use the all-character adjustment only when changing every character is intended.",
+                "TX-ERC01": "Keep the constant unchanged after assigning it. If later updates are required, declare a regular variable and use the change operation for those updates.",
+                "TX-ERD01": "Compare the assigned value with the type required by the receiving variable. Correct the value or revise the declaration so they describe compatible data.",
+                "TX-ERI01": "Use the change operation to replace the variable's current value explicitly. If the existing value should be preserved, store the new input in a different variable instead.",
+                "TX-ERM01": "Check every value in the calculation and ensure it is numeric before performing arithmetic. Convert text to a number only when that conversion is valid for the program.",
+                "TX-ERM02": "Check the denominator before dividing and handle the case where it is zero. Choose a suitable alternative or report the input problem instead of attempting the division.",
+                "TX-ERO01": "Provide a numeric position for the historical value you want to retrieve. Validate that input before starting the original-value search.",
+                "TX-ERO02": "Review the variable's assignment history and determine how many earlier values are available. Request an existing version or create the needed history before asking for a later one.",
+                "TX-ERV01": "Declare the variable in the Variables umbrella before the program refers to it. Then check that every use matches the declared name exactly.",
+                "TX-ERV02": "Choose a different name if this is meant to be a new variable. To keep using the existing variable, update its value with the change operation instead of declaring it again.",
+                "TX-ERV03": "Use the destination variable named by the move operation to access the transferred value. Update later references that still use the original variable."
             };
 
             const runtimeCategories = [
