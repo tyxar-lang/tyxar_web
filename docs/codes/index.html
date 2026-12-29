@@ -37,8 +37,16 @@
             margin-top: 1.25rem;
         }
 
+        .code-reference .code-search-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+
         .code-reference .code-filter-heading {
-            margin: 0 0 0.8rem;
+            margin: 0;
         }
 
         .code-reference .code-filter {
@@ -106,18 +114,17 @@
         }
 
         .code-reference .code-filter-clear {
-            display: grid;
-            width: 30px;
-            height: 30px;
-            margin: 0.75rem 0 0 auto;
-            padding: 0;
-            place-items: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex: 0 0 auto;
+            padding: 0.35rem 0.55rem;
             border: 1px solid #8796a5;
-            border-radius: 50%;
+            border-radius: 6px;
             background: #fff;
             color: #1a202c;
             cursor: pointer;
-            font-size: 1.1rem;
+            font-size: 0.9rem;
             line-height: 1;
         }
 
@@ -244,6 +251,7 @@
                         Use this reference to identify what a Tyxar diagnostic means and what to do next.
                         Errors stop the running program; warnings report an issue without stopping it.
                     </p>
+                    <p>The error and warning codes listed below are presented in alphabetical order.</p>
                     <p>
                         The error and warning sections each provide separate detection, category, and specific-code
                         searches. Choose from the suggestions or type to narrow them down.
@@ -269,7 +277,13 @@
                         <p><span class="error-status">Error</span> Errors are shown in red and stop the running program.</p>
                     </div>
                     <div class="code-search-panel">
-                        <h3 class="code-filter-heading">Search errors</h3>
+                        <div class="code-search-heading">
+                            <h3 class="code-filter-heading">Search errors</h3>
+                            <button class="code-filter-clear" id="clearErrorFilters" type="button"
+                                aria-label="Clear error search" title="Clear error search">
+                                <span aria-hidden="true">×</span> Clear search
+                            </button>
+                        </div>
                         <div class="code-filter-grid">
                             <div class="code-filter">
                                 <label for="errorDetectionFilter">Detection area</label>
@@ -305,8 +319,6 @@
                         </p>
                         <p class="code-result-count" id="errorCodeResultCount" aria-live="polite"></p>
                         <p class="code-filter-status" id="errorFilterStatus" aria-live="polite"></p>
-                        <button class="code-filter-clear" id="clearErrorFilters" type="button"
-                            aria-label="Clear error filters" title="Clear error filters">×</button>
                     </div>
                     <div class="code-entry-list" id="errorCodeEntries" aria-live="polite"></div>
 
@@ -490,7 +502,13 @@
                         <p><span class="warning-status">Warning</span> The warning reference currently contains the code listed below.</p>
                     </div>
                     <div class="code-search-panel">
-                        <h3 class="code-filter-heading">Search warnings</h3>
+                        <div class="code-search-heading">
+                            <h3 class="code-filter-heading">Search warnings</h3>
+                            <button class="code-filter-clear" id="clearWarningFilters" type="button"
+                                aria-label="Clear warning search" title="Clear warning search">
+                                <span aria-hidden="true">×</span> Clear search
+                            </button>
+                        </div>
                         <div class="warning-filter-grid">
                             <div class="code-filter">
                                 <label for="warningCategoryFilter">Warning category</label>
@@ -516,8 +534,6 @@
                         </p>
                         <p class="code-result-count" id="warningCodeResultCount" aria-live="polite"></p>
                         <p class="code-filter-status" id="warningFilterStatus" aria-live="polite"></p>
-                        <button class="code-filter-clear" id="clearWarningFilters" type="button"
-                            aria-label="Clear warning filters" title="Clear warning filters">×</button>
                     </div>
                     <div class="code-entry-list" id="warningCodeEntries" aria-live="polite"></div>
                     <div class="code-table-wrap">
