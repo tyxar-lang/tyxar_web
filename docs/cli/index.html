@@ -24,22 +24,35 @@
             background: #f7fafc;
         }
 
-        .code-reference .code-format p:last-child {
-            margin-bottom: 0;
+        .code-reference .code-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
         }
 
-        .code-reference .code-search {
+        .code-reference .warning-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .code-reference .code-filter-heading {
+            margin: 0 0 0.8rem;
+        }
+
+        .code-reference .code-filter {
             position: relative;
-            max-width: 620px;
+            min-width: 0;
         }
 
-        .code-reference .code-search label {
+        .code-reference .code-filter label {
             display: block;
             margin-bottom: 0.4rem;
             font-weight: 700;
         }
 
-        .code-reference .code-search input {
+        .code-reference .code-filter input {
             width: 100%;
             min-height: 44px;
             padding: 0.65rem 0.8rem;
@@ -47,6 +60,11 @@
             border-radius: 7px;
             background: #fff;
             color: #1a202c;
+        }
+
+        .code-reference .code-filter input:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
         }
 
         .code-reference .code-suggestions {
@@ -70,6 +88,7 @@
         .code-reference .code-suggestion {
             padding: 0.6rem 0.8rem;
             cursor: pointer;
+            overflow-wrap: anywhere;
         }
 
         .code-reference .code-suggestion:hover,
@@ -79,32 +98,25 @@
         }
 
         .code-reference .code-search-hint,
-        .code-reference .code-result-count {
+        .code-reference .code-result-count,
+        .code-reference .code-filter-status {
+            margin-bottom: 0;
             color: var(--reference-muted);
             font-size: 0.9rem;
         }
 
-        .code-reference .code-table-wrap {
+        .code-reference .code-result-count {
+            margin-top: 0.9rem;
+        }
+
+        .code-reference .code-format p:last-child {
+            margin-bottom: 0;
+        }
+
+        .code-reference .code-entry-list {
+            display: grid;
+            gap: 1rem;
             margin: 1rem 0 2rem;
-            overflow-x: auto;
-        }
-
-        .code-reference table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #fff;
-        }
-
-        .code-reference th,
-        .code-reference td {
-            padding: 0.75rem;
-            border: 1px solid var(--reference-border);
-            text-align: left;
-            vertical-align: top;
-        }
-
-        .code-reference th {
-            background: #edf3f8;
         }
 
         .code-reference .error-code {
@@ -139,9 +151,35 @@
             color: #795000;
         }
 
-        .code-reference .no-code-results {
+        .code-reference .code-entry {
+            min-width: 0;
+            padding: 1rem;
+            border: 1px solid var(--reference-border);
+            border-left: 5px solid #c23b32;
+            border-radius: 9px;
+            background: #fff;
+            overflow-wrap: anywhere;
+        }
+
+        .code-reference .code-entry.warning-entry {
+            border-left-color: #d49a16;
+        }
+
+        .code-reference .code-entry h4 {
+            margin: 0 0 0.65rem;
+        }
+
+        .code-reference .code-entry p {
+            margin: 0.45rem 0 0;
+        }
+
+        .code-reference .code-entry code {
+            overflow-wrap: anywhere;
+        }
+
+        .code-reference .code-empty {
+            margin: 1rem 0;
             color: var(--reference-muted);
-            text-align: center;
         }
 
         @media (max-width: 700px) {
@@ -150,9 +188,14 @@
                 padding: 0.75rem;
             }
 
-            .code-reference th,
-            .code-reference td {
-                padding: 0.55rem;
+            .code-reference .code-filter-grid,
+            .code-reference .warning-filter-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .code-reference .code-entry {
+                padding: 0.85rem;
             }
         }
     </style>
@@ -458,6 +501,72 @@ tyxar explain myprogram.txr -s</code></pre>
                 
                 <section id="errors">
                     <h2>Error Codes</h2>
+                    <div class="code-search-panel">
+                        <h3 class="code-filter-heading">Search errors</h3>
+                        <div class="code-filter-grid">
+                            <div class="code-filter">
+                                <label for="errorDetectionFilter">Detection area</label>
+                                <input id="errorDetectionFilter" type="search" autocomplete="off"
+                                    placeholder="All detection areas"
+                                    role="combobox" aria-haspopup="listbox"
+                                    aria-autocomplete="list" aria-controls="errorDetectionSuggestions"
+                                    aria-expanded="false">
+                                <div class="code-suggestions" id="errorDetectionSuggestions" role="listbox" hidden></div>
+                            </div>
+                            <div class="code-filter">
+                                <label for="errorCategoryFilter">Category</label>
+                                <input id="errorCategoryFilter" type="search" autocomplete="off"
+                                    placeholder="All categories"
+                                    role="combobox" aria-haspopup="listbox"
+                                    aria-autocomplete="list" aria-controls="errorCategorySuggestions"
+                                    aria-expanded="false">
+                                <div class="code-suggestions" id="errorCategorySuggestions" role="listbox" hidden></div>
+                            </div>
+                            <div class="code-filter">
+                                <label for="errorSpecificCodeFilter">Specific error code</label>
+                                <input id="errorSpecificCodeFilter" type="search" autocomplete="off"
+                                    placeholder="Search or choose a code"
+                                    role="combobox" aria-haspopup="listbox"
+                                    aria-autocomplete="list" aria-controls="errorSpecificCodeSuggestions"
+                                    aria-expanded="false">
+                                <div class="code-suggestions" id="errorSpecificCodeSuggestions" role="listbox" hidden></div>
+                            </div>
+                        </div>
+                        <p class="code-search-hint">
+                            Each filter works independently. Type to find a choice, then click a suggestion;
+                            choosing an incompatible detection or category clears the specific-code filter.
+                        </p>
+                        <p class="code-result-count" id="errorCodeResultCount" aria-live="polite"></p>
+                        <p class="code-filter-status" id="errorFilterStatus" aria-live="polite"></p>
+
+                        <h3 class="code-filter-heading">Search warnings</h3>
+                        <div class="warning-filter-grid">
+                            <div class="code-filter">
+                                <label for="warningCategoryFilter">Warning category</label>
+                                <input id="warningCategoryFilter" type="search" autocomplete="off"
+                                    placeholder="All warning categories"
+                                    role="combobox" aria-haspopup="listbox"
+                                    aria-autocomplete="list" aria-controls="warningCategorySuggestions"
+                                    aria-expanded="false">
+                                <div class="code-suggestions" id="warningCategorySuggestions" role="listbox" hidden></div>
+                            </div>
+                            <div class="code-filter">
+                                <label for="warningSpecificCodeFilter">Specific warning code</label>
+                                <input id="warningSpecificCodeFilter" type="search" autocomplete="off"
+                                    placeholder="Search or choose a code"
+                                    role="combobox" aria-haspopup="listbox"
+                                    aria-autocomplete="list" aria-controls="warningSpecificCodeSuggestions"
+                                    aria-expanded="false">
+                                <div class="code-suggestions" id="warningSpecificCodeSuggestions" role="listbox" hidden></div>
+                            </div>
+                        </div>
+                        <p class="code-search-hint">
+                            Warning filters are separate from error filters. Type to find a warning category or code.
+                        </p>
+                        <p class="code-result-count" id="warningCodeResultCount" aria-live="polite"></p>
+                        <p class="code-filter-status" id="warningFilterStatus" aria-live="polite"></p>
+                    </div>
+
                     <div class="code-format">
                         <p><strong>Code pattern:</strong> <code>TX-E{Detection}{Category}{Specific code}</code></p>
                         <p>
@@ -476,23 +585,7 @@ tyxar explain myprogram.txr -s</code></pre>
                         </p>
                         <p><span class="error-status">Error</span> Errors are shown in red and stop the running program.</p>
                     </div>
-
-                    <div class="code-search-panel">
-                        <div class="code-search">
-                            <label for="errorCodeSearch">Find an error code</label>
-                            <input id="errorCodeSearch" type="search" autocomplete="off"
-                                placeholder="Type a code, category, or description"
-                                role="combobox" aria-haspopup="listbox"
-                                aria-autocomplete="list" aria-controls="errorCodeSuggestions"
-                                aria-expanded="false">
-                            <div class="code-suggestions" id="errorCodeSuggestions" role="listbox" hidden></div>
-                        </div>
-                        <p class="code-search-hint">
-                            Type to filter the table, or focus the field and choose a code from the scrollable list.
-                            Clear the field to show every error.
-                        </p>
-                        <p class="code-result-count" id="errorCodeResultCount" aria-live="polite"></p>
-                    </div>
+                    <div class="code-entry-list" id="errorCodeEntries" aria-live="polite"></div>
 
                     <div class="code-table-wrap">
                         <table id="errorCodeTable">
@@ -670,22 +763,7 @@ tyxar explain myprogram.txr -s</code></pre>
                         </p>
                         <p><span class="warning-status">Warning</span> The warning reference currently contains the code listed below.</p>
                     </div>
-                    <div class="code-search-panel">
-                        <div class="code-search">
-                            <label for="warningCodeSearch">Find a warning code</label>
-                            <input id="warningCodeSearch" type="search" autocomplete="off"
-                                placeholder="Type a code, category, or description"
-                                role="combobox" aria-haspopup="listbox"
-                                aria-autocomplete="list" aria-controls="warningCodeSuggestions"
-                                aria-expanded="false">
-                            <div class="code-suggestions" id="warningCodeSuggestions" role="listbox" hidden></div>
-                        </div>
-                        <p class="code-search-hint">
-                            Type to filter the table, or focus the field and choose a code from the scrollable list.
-                            Clear the field to show every warning.
-                        </p>
-                        <p class="code-result-count" id="warningCodeResultCount" aria-live="polite"></p>
-                    </div>
+                    <div class="code-entry-list" id="warningCodeEntries" aria-live="polite"></div>
                     <div class="code-table-wrap">
                         <table id="warningCodeTable">
                             <thead>
