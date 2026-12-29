@@ -106,13 +106,19 @@
         }
 
         .code-reference .code-filter-clear {
-            margin-top: 0.9rem;
-            padding: 0.55rem 0.8rem;
+            display: grid;
+            width: 30px;
+            height: 30px;
+            margin: 0.75rem 0 0 auto;
+            padding: 0;
+            place-items: center;
             border: 1px solid #8796a5;
-            border-radius: 7px;
+            border-radius: 50%;
             background: #fff;
             color: #1a202c;
             cursor: pointer;
+            font-size: 1.1rem;
+            line-height: 1;
         }
 
         .code-reference .code-filter-clear:hover,
@@ -517,6 +523,22 @@ tyxar explain myprogram.txr -s</code></pre>
                 
                 <section id="errors" class="code-reference">
                     <h2>Error Codes</h2>
+                    <div class="code-format">
+                        <p><strong>Code pattern:</strong> <code>TX-E{Detection}{Category}{Specific code}</code></p>
+                        <p>
+                            <code>TX</code> identifies Tyxar, <code>E</code> identifies an error, and the next
+                            letter identifies the detection area: <code>A</code>uxiliary, <code>C</code>LI, or
+                            <code>R</code>untime. Auxiliary and CLI codes have no category and use a three-digit
+                            specific code (for example, <code>TX-EA001</code> and <code>TX-EC001</code>).
+                            Runtime errors include a category and use a two-digit specific code
+                            (for example, <code>TX-ERA01</code>).
+                        </p>
+                        <p>
+                            Runtime categories: Adjustment (A), Constant (C), Datatype (D),
+                            Input (I), Mathematical Operations (M), Original (O), and Variable (V).
+                        </p>
+                        <p><span class="error-status">Error</span> Errors are shown in red and stop the running program.</p>
+                    </div>
                     <div class="code-search-panel">
                         <h3 class="code-filter-heading">Search errors</h3>
                         <div class="code-filter-grid">
@@ -541,7 +563,7 @@ tyxar explain myprogram.txr -s</code></pre>
                             <div class="code-filter">
                                 <label for="errorSpecificCodeFilter">Specific error code</label>
                                 <input id="errorSpecificCodeFilter" type="search" autocomplete="off"
-                                    placeholder="Search or choose a code"
+                                    placeholder="Search or choose digits"
                                     role="combobox" aria-haspopup="listbox"
                                     aria-autocomplete="list" aria-controls="errorSpecificCodeSuggestions"
                                     aria-expanded="false">
@@ -549,59 +571,13 @@ tyxar explain myprogram.txr -s</code></pre>
                             </div>
                         </div>
                         <p class="code-search-hint">
-                            Each filter works independently. Type to find a choice, then click a suggestion;
-                            choosing an incompatible detection or category clears the specific-code filter.
+                            Filters work independently. Type to find a value, then select a suggestion.
+                            Changing detection or category clears an incompatible specific code.
                         </p>
                         <p class="code-result-count" id="errorCodeResultCount" aria-live="polite"></p>
                         <p class="code-filter-status" id="errorFilterStatus" aria-live="polite"></p>
-                        <button class="code-filter-clear" id="clearErrorFilters" type="button">Clear error filters</button>
-
-                        <h3 class="code-filter-heading">Search warnings</h3>
-                        <div class="warning-filter-grid">
-                            <div class="code-filter">
-                                <label for="warningCategoryFilter">Warning category</label>
-                                <input id="warningCategoryFilter" type="search" autocomplete="off"
-                                    placeholder="All warning categories"
-                                    role="combobox" aria-haspopup="listbox"
-                                    aria-autocomplete="list" aria-controls="warningCategorySuggestions"
-                                    aria-expanded="false">
-                                <div class="code-suggestions" id="warningCategorySuggestions" role="listbox" hidden></div>
-                            </div>
-                            <div class="code-filter">
-                                <label for="warningSpecificCodeFilter">Specific warning code</label>
-                                <input id="warningSpecificCodeFilter" type="search" autocomplete="off"
-                                    placeholder="Search or choose a code"
-                                    role="combobox" aria-haspopup="listbox"
-                                    aria-autocomplete="list" aria-controls="warningSpecificCodeSuggestions"
-                                    aria-expanded="false">
-                                <div class="code-suggestions" id="warningSpecificCodeSuggestions" role="listbox" hidden></div>
-                            </div>
-                        </div>
-                        <p class="code-search-hint">
-                            Warning filters are separate from error filters. Type to find a warning category or code.
-                        </p>
-                        <p class="code-result-count" id="warningCodeResultCount" aria-live="polite"></p>
-                        <p class="code-filter-status" id="warningFilterStatus" aria-live="polite"></p>
-                        <button class="code-filter-clear" id="clearWarningFilters" type="button">Clear warning filters</button>
-                    </div>
-
-                    <div class="code-format">
-                        <p><strong>Code pattern:</strong> <code>TX-E{Detection}{Category}{Specific code}</code></p>
-                        <p>
-                            <code>TX</code> identifies Tyxar, <code>E</code> identifies an error, and the next
-                            letter identifies the detection area: <code>A</code>uxiliary, <code>C</code>LI, or
-                            <code>R</code>untime. Auxiliary and CLI codes have no category and use a three-digit
-                            specific code (for example, <code>TX-EA001</code> and <code>TX-EC001</code>).
-                            Runtime errors include a category and use a two-digit specific code
-                            (for example, <code>TX-ERA01</code>).
-                        </p>
-                        <p>
-                            Runtime categories: <code>A</code> Adjustment,
-                            <code>C</code> Constant, <code>D</code> Datatype,
-                            <code>I</code> Input, <code>M</code> Mathematical Operations,
-                            <code>O</code> Original, and <code>V</code> Variable.
-                        </p>
-                        <p><span class="error-status">Error</span> Errors are shown in red and stop the running program.</p>
+                        <button class="code-filter-clear" id="clearErrorFilters" type="button"
+                            aria-label="Clear error filters" title="Clear error filters">×</button>
                     </div>
                     <div class="code-entry-list" id="errorCodeEntries" aria-live="polite"></div>
 
@@ -776,10 +752,40 @@ tyxar explain myprogram.txr -s</code></pre>
                         <p><strong>Warning code pattern:</strong> <code>TX-W{Category}{Specific code}</code></p>
                         <p>
                             <code>TX</code> identifies Tyxar, <code>W</code> identifies a warning, and
-                            <code>S</code> identifies the Syntax category. The specific warning code is three digits.
+                            <code>S</code> identifies the Syntax category (Syntax (S)). The specific warning code is three digits.
                             Warnings are shown in yellow and do not stop the program from running.
                         </p>
                         <p><span class="warning-status">Warning</span> The warning reference currently contains the code listed below.</p>
+                    </div>
+                    <div class="code-search-panel">
+                        <h3 class="code-filter-heading">Search warnings</h3>
+                        <div class="warning-filter-grid">
+                            <div class="code-filter">
+                                <label for="warningCategoryFilter">Warning category</label>
+                                <input id="warningCategoryFilter" type="search" autocomplete="off"
+                                    placeholder="All warning categories"
+                                    role="combobox" aria-haspopup="listbox"
+                                    aria-autocomplete="list" aria-controls="warningCategorySuggestions"
+                                    aria-expanded="false">
+                                <div class="code-suggestions" id="warningCategorySuggestions" role="listbox" hidden></div>
+                            </div>
+                            <div class="code-filter">
+                                <label for="warningSpecificCodeFilter">Specific warning code</label>
+                                <input id="warningSpecificCodeFilter" type="search" autocomplete="off"
+                                    placeholder="Search or choose digits"
+                                    role="combobox" aria-haspopup="listbox"
+                                    aria-autocomplete="list" aria-controls="warningSpecificCodeSuggestions"
+                                    aria-expanded="false">
+                                <div class="code-suggestions" id="warningSpecificCodeSuggestions" role="listbox" hidden></div>
+                            </div>
+                        </div>
+                        <p class="code-search-hint">
+                            Warning filters are separate from error filters. Type to find a category or code.
+                        </p>
+                        <p class="code-result-count" id="warningCodeResultCount" aria-live="polite"></p>
+                        <p class="code-filter-status" id="warningFilterStatus" aria-live="polite"></p>
+                        <button class="code-filter-clear" id="clearWarningFilters" type="button"
+                            aria-label="Clear warning filters" title="Clear warning filters">×</button>
                     </div>
                     <div class="code-entry-list" id="warningCodeEntries" aria-live="polite"></div>
                     <div class="code-table-wrap">
@@ -878,6 +884,21 @@ tyxar explain myprogram.txr -s</code></pre>
                 "Original",
                 "Variable"
             ];
+            const categoryCodes = {
+                Adjustment: "A",
+                Constant: "C",
+                Datatype: "D",
+                Input: "I",
+                "Mathematical Operations": "M",
+                Original: "O",
+                Variable: "V",
+                Syntax: "S"
+            };
+            const detectionCodes = {
+                Auxiliary: "A",
+                CLI: "C",
+                Runtime: "R"
+            };
 
             function appendCellContent(target, cell) {
                 const nodes = cell.nodeType === Node.TEXT_NODE ? [cell] : Array.from(cell.childNodes);
@@ -914,6 +935,7 @@ tyxar explain myprogram.txr -s</code></pre>
                         : "code-entry";
                     entry.dataset.codeEntry = kind;
                     entry.dataset.code = code;
+                    entry.dataset.specificCode = code.match(/\d+$/)[0];
                     codeLabel.className = kind === "warning" ? "warning-code" : "error-code";
                     codeLabel.textContent = code;
                     heading.append(codeLabel, document.createTextNode(` — ${name}`));
@@ -923,7 +945,13 @@ tyxar explain myprogram.txr -s</code></pre>
                         const [detection, category = ""] = typeCell.split(" · ");
                         entry.dataset.detection = detection;
                         entry.dataset.category = category ? category : "none";
-                        appendEntryDetail(entry, "Detection area", cells[1]);
+                        appendEntryDetail(
+                            entry,
+                            "Detection area",
+                            document.createTextNode(
+                                `${detection} (${detectionCodes[detection]})`
+                            )
+                        );
 
                         const categoryDetail = document.createElement("p");
                         const categoryLabel = document.createElement("strong");
@@ -931,7 +959,9 @@ tyxar explain myprogram.txr -s</code></pre>
                         categoryDetail.append(categoryLabel);
                         categoryDetail.append(
                             document.createTextNode(
-                                category || "None (Auxiliary and CLI codes have no category)"
+                                category
+                                    ? `${category} (${categoryCodes[category]})`
+                                    : "None (Auxiliary and CLI codes have no category)"
                             )
                         );
                         entry.append(categoryDetail);
@@ -940,8 +970,12 @@ tyxar explain myprogram.txr -s</code></pre>
                     } else {
                         entry.dataset.detection = "Warning";
                         entry.dataset.category = typeCell;
-                        appendEntryDetail(entry, "Detection", document.createTextNode("Warning"));
-                        appendEntryDetail(entry, "Category", cells[1]);
+                        appendEntryDetail(entry, "Detection", document.createTextNode("Warning (W)"));
+                        appendEntryDetail(
+                            entry,
+                            "Category",
+                            document.createTextNode(`${typeCell} (${categoryCodes[typeCell]})`)
+                        );
                         appendEntryDetail(entry, "Explanation", cells[3]);
                     }
 
@@ -976,40 +1010,42 @@ tyxar explain myprogram.txr -s</code></pre>
                     return [{ value: "none", label: "No category" }];
                 }
                 if (errorState.detection === "Runtime") {
-                    return runtimeCategories.map((name) => ({ value: name, label: name }));
+                    return runtimeCategories.map((name) => ({
+                        value: name,
+                        label: `${name} (${categoryCodes[name]})`
+                    }));
                 }
                 return [
                     { value: "none", label: "No category" },
-                    ...runtimeCategories.map((name) => ({ value: name, label: name }))
+                    ...runtimeCategories.map((name) => ({
+                        value: name,
+                        label: `${name} (${categoryCodes[name]})`
+                    }))
                 ];
             }
 
             function errorCodeOptions() {
-                return errorEntries
+                const specificCodes = errorEntries
                     .filter((entry) =>
                         (!errorState.detection || entry.dataset.detection === errorState.detection) &&
                         (!errorState.category || entry.dataset.category === errorState.category)
                     )
-                    .map((entry) => ({
-                        value: entry.dataset.code,
-                        label: `${entry.dataset.code} — ${entry.querySelector("h4").textContent.split(" — ").slice(1).join(" — ")}`
-                    }));
+                    .map((entry) => entry.dataset.specificCode);
+                return [...new Set(specificCodes)].map((code) => ({ value: code, label: code }));
             }
 
             function warningCategoryOptions() {
                 return [...new Set(warningEntries.map((entry) => entry.dataset.category))]
-                    .map((name) => ({ value: name, label: name }));
+                    .map((name) => ({ value: name, label: `${name} (${categoryCodes[name]})` }));
             }
 
             function warningCodeOptions() {
-                return warningEntries
+                const specificCodes = warningEntries
                     .filter((entry) =>
                         !warningState.category || entry.dataset.category === warningState.category
                     )
-                    .map((entry) => ({
-                        value: entry.dataset.code,
-                        label: `${entry.dataset.code} — ${entry.querySelector("h4").textContent.split(" — ").slice(1).join(" — ")}`
-                    }));
+                    .map((entry) => entry.dataset.specificCode);
+                return [...new Set(specificCodes)].map((code) => ({ value: code, label: code }));
             }
 
             const filterControls = [
@@ -1059,19 +1095,21 @@ tyxar explain myprogram.txr -s</code></pre>
             function errorCodeMatchesFilters(entry) {
                 return (!errorState.detection || entry.dataset.detection === errorState.detection) &&
                     (!errorState.category || entry.dataset.category === errorState.category) &&
-                    (!errorState.code || entry.dataset.code === errorState.code);
+                    (!errorState.code || entry.dataset.specificCode === errorState.code);
             }
 
             function queryMatches(entry, key, query) {
                 if (!query) return true;
                 let value = "";
-                if (key === "detection") value = entry.dataset.detection;
+                if (key === "detection") {
+                    value = `${entry.dataset.detection} (${detectionCodes[entry.dataset.detection]})`;
+                }
                 if (key === "category") {
                     value = entry.dataset.category === "none"
                         ? "No category"
-                        : entry.dataset.category;
+                        : `${entry.dataset.category} (${categoryCodes[entry.dataset.category]})`;
                 }
-                if (key === "code") value = entry.dataset.code;
+                if (key === "code") value = entry.dataset.specificCode;
                 return value.toLowerCase().includes(query.toLowerCase());
             }
 
@@ -1086,7 +1124,7 @@ tyxar explain myprogram.txr -s</code></pre>
                     const matchesState = isError
                         ? errorCodeMatchesFilters(entry)
                         : (!state.category || entry.dataset.category === state.category) &&
-                            (!state.code || entry.dataset.code === state.code);
+                            (!state.code || entry.dataset.specificCode === state.code);
                     return matchesState &&
                         Object.entries(queries).every(([key, query]) => queryMatches(entry, key, query));
                 });
@@ -1153,8 +1191,7 @@ tyxar explain myprogram.txr -s</code></pre>
 
             function clearErrorCodeIfIncompatible() {
                 if (!errorState.code) return "";
-                const entry = errorEntries.find((item) => item.dataset.code === errorState.code);
-                if (entry && errorCodeMatchesFilters(entry)) return "";
+                if (errorEntries.some(errorCodeMatchesFilters)) return "";
                 const clearedCode = errorState.code;
                 errorState.code = "";
                 errorQueries.code = "";
@@ -1187,27 +1224,16 @@ tyxar explain myprogram.txr -s</code></pre>
                     }
                     setFilterStatus("error", clearErrorCodeIfIncompatible());
                 } else if (control.group === "error" && control.key === "code") {
-                    const entry = errorEntries.find((item) => item.dataset.code === value);
-                    errorState.detection = entry.dataset.detection;
-                    errorState.category = entry.dataset.category;
-                    errorQueries.detection = "";
-                    errorQueries.category = "";
-                    errorInputs.detection.value = "";
-                    errorInputs.category.value = "";
-                    setFilterStatus(
-                        "error",
-                        `Detection area and category set to match ${value}.`
-                    );
+                    setFilterStatus("error", `Specific code ${value} selected.`);
                 } else if (control.group === "warning" && control.key === "code") {
-                    const entry = warningEntries.find((item) => item.dataset.code === value);
-                    warningState.category = entry.dataset.category;
-                    warningQueries.category = "";
-                    warningInputs.category.value = "";
-                    setFilterStatus("warning", `Category set to match ${value}.`);
+                    setFilterStatus("warning", `Specific code ${value} selected.`);
                 } else if (control.group === "warning" && control.key === "category") {
                     if (warningState.code) {
-                        const entry = warningEntries.find((item) => item.dataset.code === warningState.code);
-                        if (!entry || entry.dataset.category !== value) {
+                        const compatibleCodeExists = warningEntries.some((entry) =>
+                            entry.dataset.category === value &&
+                            entry.dataset.specificCode === warningState.code
+                        );
+                        if (!compatibleCodeExists) {
                             const clearedCode = warningState.code;
                             warningState.code = "";
                             warningQueries.code = "";
