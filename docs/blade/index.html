@@ -20,70 +20,91 @@
         <div id="content" class="content">
             <div class="content-wrapper">
                 <h1>BLADE</h1>
-                
+
                 <section id="overview">
                     <h2>Overview</h2>
-                    <a href="/tyxar_web/blade" style="text-decoration:overline;">
-                        Bridged Logic Accelerated Development Environment
-                    </a>
-                    <p>Blade is a powerful a tool designed to streamline your development process. It offers features such as
-                        syntax highlighting, code completion, debugging tools, and project management specifically tailored for Tyxar
-                        development.</p>
+                    <p><strong>BLADE (Bridged Logic Accelerated Developer Environment)</strong> is a
+                        cross-platform desktop workspace for opening projects, editing files, and running configured
+                        commands. It brings a project Explorer, a Monaco-based editor, and an integrated terminal
+                        together in one application.</p>
+                    <p>BLADE includes Tyxar syntax highlighting and default commands, as well as tools for working
+                        with other supported file types. The language runtimes and compilers used by commands are
+                        installed separately.</p>
                 </section>
-                
+
                 <section id="install">
-                    <h2>Download & Install</h2>
-                    <h3>Installation</h3>
+                    <h2>Get started</h2>
+                    <h3>Run from source</h3>
+                    <p>To run the desktop application from a checkout, install Node.js 22 and npm, then install
+                        dependencies and start BLADE from the repository root:</p>
+                    <pre><code>npm ci --prefix monaco
+npm ci --prefix desktop
+npm start --prefix desktop</code></pre>
                     <ol>
-                        <li>Install a platform-specific BLADE version from the
-                            <a href="/tyxar_web/download"> download</a>
-                            page.
-                        </li>
-                        <li>
-                            After the BLADE installation is completed, start the app and use BLADE as a tool.
-                        </li>
-                        <li>Create a new Tyxar project or open an existing one.</li>
+                        <li>Choose <strong>Open Folder</strong> to work in a project, or <strong>Open File</strong>
+                            to open a single file.</li>
+                        <li>Select a file in the Explorer to open it in the editor.</li>
+                        <li>Edit and save your changes. Auto-save is configurable in Settings.</li>
+                        <li>Choose a configured action on the taskbar and review its output in the integrated
+                            terminal.</li>
                     </ol>
-                    
-                    <p>With the BLADE IDE installed, you are ready to start developing
-                        Tyxar applications efficiently.</p>
+                    <p>To build a package for the current platform, run
+                        <code>npm run build --prefix desktop</code> from the repository root. Packaged builds are
+                        produced in <code>desktop/dist/</code>.
+                    </p>
                 </section>
 
                 <section id="features">
                     <h2>Features</h2>
-                    <p>...</p>
+                    <ul>
+                        <li><strong>Project Explorer:</strong> Browse a folder, create or rename files and folders,
+                            search project text, and open files in editor tabs.</li>
+                        <li><strong>Editor:</strong> Edit files with Monaco, use syntax highlighting for supported
+                            languages, and configure editor preferences and auto-save.</li>
+                        <li><strong>Run and build:</strong> Run, debug, or compile the active file when its file type
+                            has a command configured. Output appears in the integrated terminal.</li>
+                        <li><strong>Terminal:</strong> View command output and interact with terminal processes
+                            inside the workspace.</li>
+                        <li><strong>Additional workspace tools:</strong> Reopen recent folders, view images and
+                            media, use the command launcher, and access settings, help, and notifications.</li>
+                        <li><strong>Tyxar installer:</strong> Browse Tyxar releases and install a selected version
+                            from the Tyxar workspace page.</li>
+                    </ul>
                 </section>
 
-                <!--<section id="themes">
-                    <h2>Themes & Appearance</h2>
-                    <p>...</p>
-                </section>
-                
-                <section id="plugins">
-                    <h2>Plugins</h2>
-                    <p>...</p>
-                </section>-->
-                
                 <section id="langs">
                     <h2>Supported languages</h2>
-                    <p>...</p>
-                    <li><a href="https://www.python.org" target="_blank">Python</a></li>
-                    <li><a href="https://www.rust-lang.org" target="_blank">Rust</a></li>
-                    <li><a href="https://www.python.org" target="_blank">Python</a></li>
-                    <li><a href="https://www.python.org" target="_blank">Python</a></li>
+                    <p>The editor provides syntax highlighting for the file types below. Python and Tyxar also have
+                        default run, debug, and compile actions. Other listed types need commands to be configured
+                        before they can be run from BLADE.</p>
+                    <ul>
+                        <li>JavaScript, TypeScript, Rust, Markdown, C, C++, C#, CSS, HTML, JSON, and YAML:
+                            syntax highlighting.</li>
+                        <li>Python: syntax highlighting plus default run, debug, and compile commands. Python must
+                            be installed and available on <code>PATH</code>.</li>
+                        <li>Tyxar: syntax highlighting plus default <code>tyxar run</code>,
+                            <code>tyxar scan</code>, and <code>tyxar build</code> commands. The Tyxar CLI must be
+                            installed and available on <code>PATH</code>.
+                        </li>
+                    </ul>
+                    <p>File extensions and command templates are defined in <code>file-recog.json</code>. You can
+                        add commands for other languages and tools installed on your system.</p>
                 </section>
 
-                <!-- <section id="debugging">
-                    <h2>Debugging Integration</h2>
-                    <p>...</p>
+                <section id="shortcuts">
+                    <h2>Keyboard shortcuts</h2>
+                    <ul>
+                        <li><kbd>Ctrl</kbd>+<kbd>K</kbd>: Open a file.</li>
+                        <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>: Open a folder.</li>
+                        <li><kbd>Ctrl</kbd>+<kbd>S</kbd>: Save the active file.</li>
+                        <li><kbd>Ctrl</kbd>+<kbd>W</kbd>: Close the active tab.</li>
+                        <li><kbd>Ctrl</kbd>+<kbd>B</kbd>: Toggle the left sidebar.</li>
+                        <li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>: Toggle the right sidebar.</li>
+                        <li><kbd>Ctrl</kbd>+<kbd>'</kbd>: Toggle the integrated console.</li>
+                        <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>: Open the BLADE command launcher.</li>
+                        <li><kbd>Esc</kbd>: Close an open titlebar menu.</li>
+                    </ul>
                 </section>
-
-                <section id="performance">
-                    <h2>Performance Tips</h2>
-                    <p>...</p>
-                </section>
-               
-                -->
 
             </div>
         </div>
